@@ -5,7 +5,11 @@
  */
 export function fitHeight(box: HTMLTextAreaElement) {
 	if (CSS.supports('field-sizing', 'content')) return;
+	// The row keeps its height while the box is measured, or the messages above would move.
+	const row = box.parentElement;
+	if (row) row.style.minHeight = `${row.offsetHeight}px`;
 	// Back to one line first: the height of the text is never less than that of the box.
 	box.style.height = 'auto';
 	box.style.height = `${box.scrollHeight}px`;
+	if (row) row.style.minHeight = '';
 }

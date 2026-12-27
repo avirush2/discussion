@@ -11,6 +11,8 @@ const { docs, updates, access, found, fresh } = vi.hoisted(() => ({
 
 vi.mock('../firebaseAdmin', () => ({
 	adminDb: {
+		getAll: async (...refs: string[]) =>
+			refs.map((ref) => ({ exists: docs.has(ref.split('/')[1]), data: () => docs.get(ref.split('/')[1]) })),
 		collection: (name: string) => ({
 			doc: (id: string) => `${name}/${id}`,
 			where: (field: string) => ({
@@ -59,6 +61,14 @@ describe('editMessage', () => {
 		docs.set('g1', group());
 		docs.set('m1', message());
 		Object.assign(access, { role: 'member', communityRole: null, readable: true });
+	});
+
+	it('keeps a tag when the tagged person has another name now', async () => {
+		const dana = { uid: 'dana', name: 'Dana' };
+		docs.set('m1', message({ statement: '@Dana lok', mentions: [dana] }));
+		docs.set('dana--g1', { userId: 'dana', role: 'member', user: { displayName: 'Dana Levi' } });
+		await editMessage(ME, 'g1', 'm1', '@Dana look', [dana]);
+		expect(updates[0].data).toMatchObject({ statement: '@Dana look', mentions: [dana] });
 	});
 
 	it('saves the new text and marks it edited', async () => {

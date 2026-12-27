@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { invalidate } from '$app/navigation';
 	import type { Statement } from '@freedi/shared-types';
 	import { t } from '$lib/i18n';
 	import { dirFor } from '$lib/chat/direction';
 	import { senderColour } from '$lib/groups/conversation';
 	import { SCREEN } from '$lib/screens';
-	import { matchPeople, mentionQuery, mentionedIn, type Mention } from '$lib/groups/mentions';
+	import { matchPeople, mentionQuery, mentionedIn } from '$lib/groups/mentions';
+	import { MentionPicks } from '$lib/groups/mentionPicks.svelte';
 	import type { MemberSummary } from '$lib/groups/model';
 	import Avatar from '$lib/components/Avatar.svelte';
 	import EmojiPanel from '$lib/components/EmojiPanel.svelte';
@@ -38,20 +39,38 @@
 	let active = $state(0);
 	/** The members were asked for again since this @ was typed. */
 	let refreshed = false;
-	/** Whoever I chose from the list, the latest first. */
-	let chosen = $state<Mention[]>([]);
+	const picks = new MentionPicks();
 
 	const typing = $derived(mentionQuery(text, caret));
 	const matches = $derived(typing && typing.start !== closedAt ? matchPeople(people, typing.query) : []);
 	const current = $derived(Math.min(active, matches.length - 1));
 	// A full name typed by hand counts too; choosing only settles which of two people with one name is meant.
 	const mentions = $derived(
-		mentionedIn(text, [
-			...chosen,
-			...(editing?.mentions ?? []),
-			...people.map((p) => ({ uid: p.uid, name: p.displayName })),
-		]),
+		mentionedIn(
+			text,
+			picks.candidates(
+				people.map((p) => ({ uid: p.uid, name: p.displayName })),
+				editing?.mentions,
+			),
+		),
 	);
+
+	// The page changed the text (sent, or an edit started): where the caret was says nothing about it.
+	$effect(() => {
+		const now = text;
+		untrack(() => {
+			if (!picks.replacedBy(now, editing !== null)) return;
+			caret = 0;
+			closedAt = -1;
+			refreshed = false;
+		});
+	});
+
+	/** Noted together with the new text: a moment later it would look like a change by the page. */
+	function onTyped(value: string) {
+		picks.typed(value);
+		text = value;
+	}
 
 	function moveCaret() {
 		const at = inputEl?.selectionStart ?? 0;
@@ -71,9 +90,8 @@
 		if (!typing) return;
 		const before = `${text.slice(0, typing.start)}@${name} `;
 		const after = text.slice(caret).replace(/^ /, '');
-		// Another person with the same name: the last one chosen is meant.
-		chosen = [{ uid, name }, ...chosen.filter((m) => m.name !== name)];
 		text = before + after;
+		picks.choose({ uid, name }, text);
 		caret = before.length;
 		await tick();
 		inputEl?.focus();
@@ -185,7 +203,7 @@
 		</button>
 		<textarea
 			bind:this={inputEl}
-			bind:value={text}
+			bind:value={() => text, onTyped}
 			name="text"
 			rows="1"
 			maxlength="4000"

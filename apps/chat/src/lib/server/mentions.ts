@@ -22,15 +22,23 @@ async function subscriptionsOf(uids: string[], statementId: string): Promise<Sta
 	return snaps.filter((snap) => snap.exists).map((snap) => snap.data() as StatementSubscription);
 }
 
-/** Of the people the browser says are tagged: members of the group whose name is in the text. */
-export async function checkMentions(text: string, claimed: Mention[], groupId: string): Promise<Mention[]> {
+/**
+ * Of the people the browser says are tagged: members of the group whose name is in the text.
+ * `stored`: whom the message tagged before an edit. It has the names they had then, and those still count.
+ */
+export async function checkMentions(
+	text: string,
+	claimed: Mention[],
+	groupId: string,
+	stored: Mention[] = [],
+): Promise<Mention[]> {
 	const uids = [...new Set(claimed.map((m) => m.uid))].filter((uid) => !uid.includes('/'));
 	const members = (await subscriptionsOf(uids, groupId)).filter((sub) => isActiveRole(sub.role));
 
-	return mentionedIn(
-		text,
-		members.map(toMemberSummary).map(({ uid, displayName }) => ({ uid, name: displayName })),
-	);
+	const known = members.map(toMemberSummary).map(({ uid, displayName }) => ({ uid, name: displayName }));
+	const earlier = stored.filter((m) => known.some(({ uid }) => uid === m.uid));
+
+	return mentionedIn(text, [...earlier, ...known]);
 }
 
 export interface MentionAudience {

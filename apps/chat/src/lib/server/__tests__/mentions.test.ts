@@ -94,6 +94,16 @@ describe('tagging', () => {
 		expect(await checkMentions('@Dana', [], 'g1')).toEqual([]);
 	});
 
+	it('keeps a tag by the name from before, when the person has another name now', async () => {
+		rows.statementsSubscribe['dana--g1'] = member('dana', 'Dana Levi');
+		expect(await checkMentions('@Dana look!', [DANA], 'g1')).toEqual([]);
+		expect(await checkMentions('@Dana look!', [DANA], 'g1', [DANA])).toEqual([DANA]);
+		// Not somebody who left, nor somebody the browser no longer names.
+		const gone = { uid: 'gone', name: 'Gone' };
+		expect(await checkMentions('@Gone', [gone], 'g1', [gone])).toEqual([]);
+		expect(await checkMentions('@Dana look!', [], 'g1', [DANA])).toEqual([]);
+	});
+
 	it('writes a notice of its own, beside the one Freedi writes for the message', async () => {
 		await tell();
 		expect(notices).toMatchObject([{ userId: 'dana', notificationId: 'dana_m9_mention', targetPath: '/g/g1' }]);

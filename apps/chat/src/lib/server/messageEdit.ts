@@ -117,7 +117,12 @@ export async function editMessage(
   if (message.deletedAt) throw error(409, "This message was deleted");
   if (body === message.statement) return;
 
-  const mentions = await checkMentions(body, claimed, groupId);
+  const mentions = await checkMentions(
+    body,
+    claimed,
+    groupId,
+    message.mentions,
+  );
   const now = Date.now();
   await changeInTransaction(
     groupId,

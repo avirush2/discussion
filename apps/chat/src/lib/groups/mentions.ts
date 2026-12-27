@@ -3,6 +3,7 @@
  * was written ("@Dana Levi"); `Statement.mentions` says who that is.
  */
 import type { NotificationType } from '@freedi/shared-types';
+import { linksIn } from '$lib/chat/links';
 
 export interface Mention {
 	uid: string;
@@ -19,15 +20,29 @@ const IN_ADDRESS = /[A-Za-z0-9_.+-]/;
 
 const startsTag = (text: string, at: number): boolean => text[at] === '@' && !IN_ADDRESS.test(text[at - 1] ?? '');
 
+/** Whether a place in the text is inside a web address: https://medium.com/@dana tags nobody. */
+function linkCheck(text: string): (at: number) => boolean {
+	const links: [from: number, to: number][] = [];
+	let from = 0;
+	for (const part of linksIn(text)) {
+		const to = from + (part.type === 'link' ? part.label : part.text).length;
+		if (part.type === 'link') links.push([from, to]);
+		from = to;
+	}
+
+	return (at) => links.some(([start, end]) => at >= start && at < end);
+}
+
 /** The text in pieces; the tagged names, with their @, are pieces of their own. */
 export function splitMentions(text: string, names: string[]): { text: string; tagged: boolean }[] {
 	// The longest first: "@Dana Levi" is not "@Dana" and a word.
 	const known = names.filter(Boolean).sort((a, b) => b.length - a.length);
 	const pieces: { text: string; tagged: boolean }[] = [];
+	const inLink = linkCheck(text);
 	let last = 0;
 
 	for (let at = text.indexOf('@'); at !== -1; at = text.indexOf('@', at + 1)) {
-		if (at < last || !startsTag(text, at)) continue;
+		if (at < last || !startsTag(text, at) || inLink(at)) continue;
 		const name = known.find((n) => {
 			const next = text.codePointAt(at + 1 + n.length);
 
@@ -57,7 +72,7 @@ export function mentionedIn(text: string, people: Mention[]): Mention[] {
 /** The name being typed after an @, up to the caret. */
 export function mentionQuery(text: string, caret: number): { start: number; query: string } | null {
 	const start = text.lastIndexOf('@', caret - 1);
-	if (caret < 1 || start === -1 || !startsTag(text, start)) return null;
+	if (caret < 1 || start === -1 || !startsTag(text, start) || linkCheck(text)(start)) return null;
 	const query = text.slice(start + 1, caret);
 
 	return query.length > MAX_QUERY_LENGTH || /^\s|\n/.test(query) ? null : { start, query };

@@ -1,0 +1,11 @@
+/**
+ * Makes a text box as high as its text, in browsers that do not know the CSS
+ * `field-sizing: content` (Safari before 26.2, Firefox before 152). There the box
+ * stays one line high and hides the rest. The CSS `max-height` still limits it.
+ */
+export function fitHeight(box: HTMLTextAreaElement) {
+	if (CSS.supports('field-sizing', 'content')) return;
+	// Back to one line first: the height of the text is never less than that of the box.
+	box.style.height = 'auto';
+	box.style.height = `${box.scrollHeight}px`;
+}

@@ -4,6 +4,7 @@
 	import type { Statement } from '@freedi/shared-types';
 	import { t } from '$lib/i18n';
 	import { dirFor } from '$lib/chat/direction';
+	import { fitHeight } from '$lib/chat/fitHeight';
 	import { senderColour } from '$lib/groups/conversation';
 	import { SCREEN } from '$lib/screens';
 	import { matchPeople, mentionQuery, mentionedIn } from '$lib/groups/mentions';
@@ -64,6 +65,12 @@
 			closedAt = -1;
 			refreshed = false;
 		});
+	});
+
+	// Typed, sent, or put there by an edit: older browsers need help to show every line.
+	$effect(() => {
+		void text;
+		if (inputEl) fitHeight(inputEl);
 	});
 
 	/** Noted together with the new text: a moment later it would look like a change by the page. */
@@ -137,6 +144,8 @@
 		}
 	}
 </script>
+
+<svelte:window onresize={() => inputEl && fitHeight(inputEl)} />
 
 {#if emojiOpen}
 	<div class="composer__emoji">

@@ -1,7 +1,19 @@
+import { getRandomUID } from '@freedi/shared-types';
 import type { Statement } from '@freedi/shared-types';
 import type { Mention } from './mentions';
 
-/** My message as it shows until the server's copy arrives. `like` is any message or group beside it. */
+const ID_LENGTH = 20;
+const MESSAGE_ID = new RegExp(`^[A-Za-z0-9-]{${ID_LENGTH}}$`);
+
+/** The `newId` field of the message form: the id my browser gave the message, if it looks like one. */
+export function parseNewId(value: unknown): string | undefined {
+	return typeof value === 'string' && MESSAGE_ID.test(value) ? value : undefined;
+}
+
+/**
+ * My message as it shows until the server's copy arrives. `like` is any message or group beside it.
+ * The server stores it under this same id: with another one, both would show for a moment.
+ */
 export function pendingMessage(
 	like: Statement,
 	body: string,
@@ -13,7 +25,7 @@ export function pendingMessage(
 
 	return {
 		...like,
-		statementId: `pending-${now}`,
+		statementId: getRandomUID(ID_LENGTH),
 		statement: body,
 		creatorId: uid,
 		reactions: undefined,

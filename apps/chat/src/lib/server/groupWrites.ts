@@ -326,12 +326,17 @@ async function audienceOf(message: Statement, groupId: string): Promise<MentionA
 	return mentionAudience(message.mentions, message.creatorId, groupId).catch(logMentionError);
 }
 
-/** Post a plain chat message in a group. */
+/** Post a plain chat message in a group. `id`: the one the sender's browser shows it with already. */
 export async function sendGroupMessage(
 	user: SessionUser,
 	groupId: string,
 	text: string,
-	{ replyToId, branchOf, mentions: claimed = [] }: { replyToId?: string; branchOf?: string; mentions?: Mention[] } = {},
+	{
+		id,
+		replyToId,
+		branchOf,
+		mentions: claimed = [],
+	}: { id?: string; replyToId?: string; branchOf?: string; mentions?: Mention[] } = {},
 ): Promise<Statement> {
 	const body = text.trim();
 	if (!body) throw error(400, 'Empty message');
@@ -362,6 +367,7 @@ export async function sendGroupMessage(
 	const base = createStatementObject({
 		statement: body,
 		statementType: StatementType.statement,
+		...(id ? { statementId: id } : {}),
 		parentId,
 		topParentId: group.topParentId || group.parentId,
 		parents: branch ? branchParents(branch) : [...(group.parents ?? []), groupId],
@@ -386,7 +392,8 @@ export async function sendGroupMessage(
 		...(mentions.length ? { mentions } : {}),
 	};
 
-	await adminDb.collection(STATEMENTS).doc(message.statementId).set(message);
+	// `create`, not `set`: an id from a browser must never replace something that is there.
+	await adminDb.collection(STATEMENTS).doc(message.statementId).create(message);
 	const audience = await audienceOf(message, groupId);
 	const tagged = new Set(audience?.members.map((sub) => sub.userId));
 	await (branch ? afterBranchReply(message, branch, tagged) : afterGroupMessage(message, tagged));

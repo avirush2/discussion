@@ -142,5 +142,12 @@
   "All messages": "همهٔ پیام‌ها",
   "Only when I am tagged": "فقط وقتی از من نام برده شود",
   "Nothing": "هیچ‌کدام",
-  "Unread messages are always counted. Reply branches have a bell of their own.": "پیام‌های خوانده‌نشده همیشه شمرده می‌شوند. شاخه‌های پاسخ زنگ خودشان را دارند."
+  "Unread messages are always counted. Reply branches have a bell of their own.": "پیام‌های خوانده‌نشده همیشه شمرده می‌شوند. شاخه‌های پاسخ زنگ خودشان را دارند.",
+  "Add a link": "افزودن پیوند",
+  "Link": "پیوند",
+  "Paste a link to a file, picture or page": "پیوند یک فایل، تصویر یا صفحه را بچسبانید",
+  "What is it? (optional)": "این چیست؟ (اختیاری)",
+  "This is not a web address. It should start with https://": "این نشانی وب نیست. باید با ⁦https://⁩ شروع شود",
+  "Add": "افزودن",
+  "Open picture": "باز کردن تصویر"
 }

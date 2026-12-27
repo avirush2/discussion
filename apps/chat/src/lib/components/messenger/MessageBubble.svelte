@@ -8,6 +8,7 @@
 	import Avatar from '$lib/components/Avatar.svelte';
 	import Icon from './Icon.svelte';
 	import LinkedText from './LinkedText.svelte';
+	import Attachments from './Attachments.svelte';
 
 	let {
 		message,
@@ -161,6 +162,10 @@
 				<span class="msg__quote-name">{message.replyTo.creatorDisplayName}</span>
 				<span class="msg__quote-text">{message.replyTo.statement || $t('This message was deleted')}</span>
 			</button>
+		{/if}
+
+		{#if !gone}
+			<Attachments text={message.statement} />
 		{/if}
 
 		<span class="msg__text" dir={gone ? undefined : dirFor(message.statement)}>{#if gone}{$t('This message was deleted')}{:else}<LinkedText text={message.statement} mentions={message.mentions} />{/if}<span class="msg__spacer" aria-hidden="true"></span></span>

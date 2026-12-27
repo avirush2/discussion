@@ -142,5 +142,12 @@
   "All messages": "كل الرسائل",
   "Only when I am tagged": "فقط عند الإشارة إليّ",
   "Nothing": "لا شيء",
-  "Unread messages are always counted. Reply branches have a bell of their own.": "تُحتسب الرسائل غير المقروءة دائمًا. لفروع الردود جرس خاص بها."
+  "Unread messages are always counted. Reply branches have a bell of their own.": "تُحتسب الرسائل غير المقروءة دائمًا. لفروع الردود جرس خاص بها.",
+  "Add a link": "إضافة رابط",
+  "Link": "رابط",
+  "Paste a link to a file, picture or page": "الصق رابطًا لملف أو صورة أو صفحة",
+  "What is it? (optional)": "ما هذا؟ (اختياري)",
+  "This is not a web address. It should start with https://": "هذا ليس عنوان ويب. يجب أن يبدأ بـ ⁦https://⁩",
+  "Add": "إضافة",
+  "Open picture": "فتح الصورة"
 }

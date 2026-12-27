@@ -142,5 +142,12 @@
   "All messages": "כל ההודעות",
   "Only when I am tagged": "רק כשמתייגים אותי",
   "Nothing": "כלום",
-  "Unread messages are always counted. Reply branches have a bell of their own.": "הודעות שלא נקראו נספרות תמיד. לענפי תגובות יש פעמון משלהם."
+  "Unread messages are always counted. Reply branches have a bell of their own.": "הודעות שלא נקראו נספרות תמיד. לענפי תגובות יש פעמון משלהם.",
+  "Add a link": "הוספת קישור",
+  "Link": "קישור",
+  "Paste a link to a file, picture or page": "הדביקו קישור לקובץ, לתמונה או לדף",
+  "What is it? (optional)": "מה זה? (לא חובה)",
+  "This is not a web address. It should start with https://": "זו לא כתובת של אתר. היא צריכה להתחיל ב-⁦https://⁩",
+  "Add": "הוספה",
+  "Open picture": "פתיחת התמונה"
 }

@@ -142,5 +142,12 @@
   "All messages": "Alle Nachrichten",
   "Only when I am tagged": "Nur wenn ich erwähnt werde",
   "Nothing": "Nichts",
-  "Unread messages are always counted. Reply branches have a bell of their own.": "Ungelesene Nachrichten werden immer gezählt. Antwortzweige haben eine eigene Glocke."
+  "Unread messages are always counted. Reply branches have a bell of their own.": "Ungelesene Nachrichten werden immer gezählt. Antwortzweige haben eine eigene Glocke.",
+  "Add a link": "Link hinzufügen",
+  "Link": "Link",
+  "Paste a link to a file, picture or page": "Link zu einer Datei, einem Bild oder einer Seite einfügen",
+  "What is it? (optional)": "Was ist das? (optional)",
+  "This is not a web address. It should start with https://": "Das ist keine Webadresse. Sie sollte mit https:// beginnen",
+  "Add": "Hinzufügen",
+  "Open picture": "Bild öffnen"
 }

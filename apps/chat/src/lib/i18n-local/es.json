@@ -142,5 +142,12 @@
   "All messages": "Todos los mensajes",
   "Only when I am tagged": "Solo cuando me mencionan",
   "Nothing": "Nada",
-  "Unread messages are always counted. Reply branches have a bell of their own.": "Los mensajes sin leer siempre se cuentan. Las ramas de respuestas tienen su propia campana."
+  "Unread messages are always counted. Reply branches have a bell of their own.": "Los mensajes sin leer siempre se cuentan. Las ramas de respuestas tienen su propia campana.",
+  "Add a link": "Añadir un enlace",
+  "Link": "Enlace",
+  "Paste a link to a file, picture or page": "Pega un enlace a un archivo, una imagen o una página",
+  "What is it? (optional)": "¿Qué es? (opcional)",
+  "This is not a web address. It should start with https://": "Esto no es una dirección web. Debe empezar con https://",
+  "Add": "Añadir",
+  "Open picture": "Abrir la imagen"
 }

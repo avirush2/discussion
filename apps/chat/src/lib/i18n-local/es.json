@@ -1,4 +1,13 @@
 {
+  "This page was not found": "No se encontró esta página",
+  "You do not have access to this page": "No tienes acceso a esta página",
+  "Back to chats": "Volver a los chats",
+  "Search messages": "Buscar mensajes",
+  "Search chats and messages": "Buscar chats y mensajes",
+  "Messages": "Mensajes",
+  "Search failed. Try again.": "La búsqueda falló. Inténtalo de nuevo.",
+  "No messages found.": "No se encontraron mensajes.",
+  "In a reply branch": "En una rama de respuestas",
   "1 member": "1 miembro",
   "1 unread message": "1 mensaje no leído",
   "A community holds several groups. An Announcements group is created with it.": "Una comunidad reúne varios grupos. Con ella se crea un grupo de avisos.",
@@ -126,5 +135,12 @@
   "{{name}} changed the group name from \"{{from}}\" to \"{{to}}\"": "{{name}} cambió el nombre del grupo de «{{from}}» a «{{to}}»",
   "You changed the group name from \"{{from}}\" to \"{{to}}\"": "Cambiaste el nombre del grupo de «{{from}}» a «{{to}}»",
   "{{name}} changed the community name from \"{{from}}\" to \"{{to}}\"": "{{name}} cambió el nombre de la comunidad de «{{from}}» a «{{to}}»",
-  "You changed the community name from \"{{from}}\" to \"{{to}}\"": "Cambiaste el nombre de la comunidad de «{{from}}» a «{{to}}»"
+  "You changed the community name from \"{{from}}\" to \"{{to}}\"": "Cambiaste el nombre de la comunidad de «{{from}}» a «{{to}}»",
+  "mentioned you": "te mencionó",
+  "{{name}} mentioned you": "{{name}} te mencionó",
+  "Mention someone": "Mencionar a alguien",
+  "All messages": "Todos los mensajes",
+  "Only when I am tagged": "Solo cuando me mencionan",
+  "Nothing": "Nada",
+  "Unread messages are always counted. Reply branches have a bell of their own.": "Los mensajes sin leer siempre se cuentan. Las ramas de respuestas tienen su propia campana."
 }

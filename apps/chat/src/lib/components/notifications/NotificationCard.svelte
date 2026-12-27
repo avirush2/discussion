@@ -5,6 +5,8 @@
 -->
 <script lang="ts">
 	import { t, tp } from '$lib/i18n';
+	import { noticeLink } from '$lib/noticeLink';
+	import { isMentionNotice } from '$lib/groups/mentions';
 	import { StatementType, type NotificationType } from '@freedi/shared-types';
 
 	let { notification, onNavigate }: {
@@ -12,12 +14,13 @@
 		onNavigate: (n: NotificationType) => void;
 	} = $props();
 
-	const href = $derived(notification.targetPath ?? `/q/${notification.parentId}`);
+	const link = $derived(noticeLink(notification));
 
 	const initial = $derived((notification.creatorName ?? '?').trim().charAt(0).toUpperCase() || '?');
 
 	// A contribution-oriented label for what happened, by statement type.
 	const actionLabel = $derived.by(() => {
+		if (isMentionNotice(notification)) return $t('mentioned you');
 		switch (notification.statementType) {
 			case StatementType.option:
 				return $t('proposed an answer');
@@ -46,10 +49,16 @@
 	}
 </script>
 
-<a
+<!-- Without a link it is a button: pressing it only marks the notice read. -->
+<svelte:element
+	this={link ? 'a' : 'button'}
 	class="ncard"
 	class:ncard--unread={!notification.read}
-	{href}
+	href={link?.href}
+	target={link?.external ? '_blank' : undefined}
+	rel={link?.external ? 'noopener noreferrer' : undefined}
+	type={link ? undefined : 'button'}
+	role={link ? 'link' : 'button'}
 	onclick={() => onNavigate(notification)}
 >
 	{#if !notification.read}
@@ -75,7 +84,7 @@
 		{/if}
 		<span class="ncard__text">{notification.text}</span>
 	</span>
-</a>
+</svelte:element>
 
 <style lang="scss">
 	.ncard {
@@ -84,6 +93,12 @@
 		gap: var(--space-sm);
 		padding: var(--space-sm) var(--space-md);
 		padding-inline-start: var(--space-lg);
+		width: 100%;
+		border: none;
+		background: none;
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
 		color: var(--text-body);
 		border-bottom: 1px solid var(--glass-border);
 		transition: background 0.15s ease;

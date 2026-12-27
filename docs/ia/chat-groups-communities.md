@@ -127,6 +127,14 @@ The groups screens follow the layout people know from messaging apps, with the a
 - **Seen** is reported by the client (`?/seen` action) once the conversation is open, not by `load`, because link preloading runs `load` on hover.
 - Text added for these screens that `@freedi/shared-i18n` does not have yet lives in `apps/chat/src/lib/i18n-local/` and is merged over the shared dictionary. Move it to the shared package when the split publishes it.
 
+## Searching messages (2026-12-25)
+
+- **Where:** the search on the Chats screen finds chats by name and, below them, messages in my groups. The search button in a group opens `/g/[id]/search`, for that group alone. Replies in branches are found too.
+- A result opens the conversation at the message (`?m=<id>`). When it is older than the 100 messages the page loads, `/api/messages-from` brings everything from just before it up to now. In a branch, only the latest 100 replies can be opened at the exact place.
+- **How:** Firestore has no text search, so `lib/server/messageSearch.ts` reads the newest messages and compares them: 2,000 in one group, or 300 in each of my 30 most active groups, and the replies under those. Older messages are not found. Every message read is billed, so the screen waits until the typing stops. Groups that outgrow this need a search service.
+- Case, accents and Hebrew vowel points make no difference. At least two letters, at most 50 results, newest first.
+- The server checks for every group that the person may read it. No new field and no new index.
+
 ## 10. Reply branches (2026-12-22)
 
 A reply can go into a branch of its message, so a side talk does not fill the group's chat.
@@ -175,3 +183,19 @@ A reply can go into a branch of its message, so a side talk does not fill the gr
 - **Who gets such a link** (`canInviteDirectly`): someone who could let people in anyway. A community admin always; a member only when everything the link opens is open. Others get the plain `/c/<id>` or `/g/<id>` link, where people ask to join.
 - One link per community or group, with no end date, until an admin resets it. Then the old link and QR stop working.
 - Stored in `chatInvites/{statementId}`: written and read only by the server, because the token is the permission. The older `/invite/[token]` is for private question pages.
+
+## 15. Tagging a person with @ (2026-12-25)
+
+- **Where:** groups, Announcements and reply branches, in new and edited messages. Typing `@` lists the group's members; the arrow keys, Enter, Tab or a tap choose one. A member's full name typed by hand tags too. Only members can be tagged, and there is no "everyone".
+- **Data:** new optional field `Statement.mentions` (`{ uid, name }[]`, in `packages/shared-types`). The text keeps `@Name` as written. The server keeps only active members whose name is in the text (`checkMentions`). Deleting the message removes the field.
+- **Notice:** the chat's server writes it on every project (`lib/server/mentions.ts`), at `inAppNotifications/<uid>_<message>_mention`, beside Freedi's own `<uid>_<message>`. The bell lists it, but counts it with the group's unread messages.
+- **Push:** on the shared projects Freedi's functions already push every message to whoever wants all of them; those people get no second push. The chat pushes to the others.
+- **Who is not told:** whoever silenced the group, snoozed it or paused everything. Quiet hours hold back the push, not the notice. Turning off a branch does not silence a tag in it.
+- An edit tells only the people it adds.
+
+## 16. What I hear from a group (2026-12-25)
+
+- **Where:** Group info, for members. Three choices: all messages (the default), only when I am tagged, nothing. "Nothing" silences tags too.
+- **Data:** the person's subscription to the group. All = `notificationFrequency: instant`; the other two = `none`, and the new optional field `notifyOnMentions` tells them apart. Freedi's functions send nothing for `none`, so they needed no change; the chat sends the tags (§15).
+- The unread count, the badge and the order of the chat list are the same in all three.
+- Above it: the account's pause, its push switch and quiet hours. Beside it: a reply branch keeps the choice made with its own bell.

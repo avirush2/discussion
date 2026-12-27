@@ -1,4 +1,13 @@
 {
+  "This page was not found": "این صفحه پیدا نشد",
+  "You do not have access to this page": "شما به این صفحه دسترسی ندارید",
+  "Back to chats": "بازگشت به گفتگوها",
+  "Search messages": "جستجوی پیام‌ها",
+  "Search chats and messages": "جستجوی گفتگوها و پیام‌ها",
+  "Messages": "پیام‌ها",
+  "Search failed. Try again.": "جستجو انجام نشد. دوباره تلاش کنید.",
+  "No messages found.": "پیامی پیدا نشد.",
+  "In a reply branch": "در یک شاخهٔ پاسخ",
   "1 member": "۱ عضو",
   "1 unread message": "۱ پیام خوانده‌نشده",
   "A community holds several groups. An Announcements group is created with it.": "انجمن چند گروه را در خود دارد. همراه آن یک گروه اطلاعیه ساخته می‌شود.",
@@ -126,5 +135,12 @@
   "{{name}} changed the group name from \"{{from}}\" to \"{{to}}\"": "{{name}} نام گروه را از «{{from}}» به «{{to}}» تغییر داد",
   "You changed the group name from \"{{from}}\" to \"{{to}}\"": "شما نام گروه را از «{{from}}» به «{{to}}» تغییر دادید",
   "{{name}} changed the community name from \"{{from}}\" to \"{{to}}\"": "{{name}} نام انجمن را از «{{from}}» به «{{to}}» تغییر داد",
-  "You changed the community name from \"{{from}}\" to \"{{to}}\"": "شما نام انجمن را از «{{from}}» به «{{to}}» تغییر دادید"
+  "You changed the community name from \"{{from}}\" to \"{{to}}\"": "شما نام انجمن را از «{{from}}» به «{{to}}» تغییر دادید",
+  "mentioned you": "از شما نام برد",
+  "{{name}} mentioned you": "{{name}} از شما نام برد",
+  "Mention someone": "نام بردن از کسی",
+  "All messages": "همهٔ پیام‌ها",
+  "Only when I am tagged": "فقط وقتی از من نام برده شود",
+  "Nothing": "هیچ‌کدام",
+  "Unread messages are always counted. Reply branches have a bell of their own.": "پیام‌های خوانده‌نشده همیشه شمرده می‌شوند. شاخه‌های پاسخ زنگ خودشان را دارند."
 }

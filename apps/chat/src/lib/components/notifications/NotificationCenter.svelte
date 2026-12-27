@@ -8,6 +8,7 @@
 	import { goto, invalidate } from '$app/navigation';
 	import { t } from '$lib/i18n';
 	import { unreadGroups } from '$lib/badge';
+	import { noticeLink } from '$lib/noticeLink';
 	import { bellCount, bellNotices } from '$lib/bell';
 	import { markGroupsSeen } from '$lib/groups/markSeen';
 	import GroupIcon from '$lib/components/groups/GroupIcon.svelte';
@@ -69,8 +70,11 @@
 
 	async function onNavigate(n: NotificationType) {
 		if (!n.read) void markNotificationsRead([n.notificationId]);
+		const link = noticeLink(n);
+		if (!link) return;
 		onClose();
-		await goto(n.targetPath ?? `/q/${n.parentId}`);
+		// The card's own link opens another app in a new tab.
+		if (!link.external) await goto(link.href);
 	}
 
 	async function onMarkAll() {

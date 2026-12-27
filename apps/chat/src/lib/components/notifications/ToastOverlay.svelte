@@ -36,7 +36,10 @@
 
 	async function onClick(toast: Toast) {
 		dismissToast(toast.id);
-		if (toast.targetPath) await goto(toast.targetPath);
+		if (!toast.targetPath) return;
+		// A full address is another app (`noticeLink`).
+		if (toast.targetPath.startsWith('/')) await goto(toast.targetPath);
+		else window.open(toast.targetPath, '_blank', 'noopener');
 	}
 </script>
 

@@ -15,6 +15,7 @@
 	import { messageNews } from '$lib/groups/newMessages';
 	import { watchGroups } from '$lib/groups/watchGroups';
 	import { noticesReadAt } from '$lib/bell';
+	import { noticeLink } from '$lib/noticeLink';
 	import { playMessageSound, prepareSound } from '$lib/messageSound';
 	import { listenForPush, markNotificationsRead, subscribeToNotifications } from '$lib/notifications';
 	import { forgetPopUpRules, mayPopUp, popUpRules } from '$lib/popUpRules';
@@ -89,7 +90,7 @@
 		pushToast({
 			title: tagsMe ? $tp('{{name}} mentioned you', { name: creatorName }) : (notice.parentStatement ?? $t('New activity')),
 			body: creatorName && !tagsMe ? `${creatorName}: ${text}` : text,
-			targetPath: notice.targetPath ?? `/q/${parentId}`,
+			targetPath: noticeLink(notice)?.href,
 		});
 	}
 

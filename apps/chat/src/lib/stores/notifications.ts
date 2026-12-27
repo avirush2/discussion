@@ -15,6 +15,7 @@ export interface Toast {
 	id: string;
 	title: string;
 	body: string;
+	/** A screen of the chat, or the full address of one in another app. */
 	targetPath?: string;
 }
 export const toasts = writable<Toast[]>([]);

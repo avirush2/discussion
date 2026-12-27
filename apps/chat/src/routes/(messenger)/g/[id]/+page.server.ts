@@ -4,6 +4,7 @@ import type { Actions } from './$types';
 import { joinWithCommunity, markSeen, sendGroupMessage } from '$lib/server/groupWrites';
 import { membershipActions } from '$lib/server/membershipActions';
 import { parseMentions } from '$lib/groups/mentions';
+import { parseNewId } from '$lib/groups/pending';
 import { messageOf, statusOf } from '$lib/server/groupForms';
 import { deleteMessage, editMessage } from '$lib/server/messageEdit';
 import { requireUser } from '$lib/server/requireUser';
@@ -26,7 +27,11 @@ export const actions: Actions = {
 		const text = String(form.get('text') ?? '');
 		const replyTo = String(form.get('replyTo') ?? '') || undefined;
 		try {
-			await sendGroupMessage(user, params.id, text, { replyToId: replyTo, mentions: parseMentions(form.get('mentions')) });
+			await sendGroupMessage(user, params.id, text, {
+				id: parseNewId(form.get('newId')),
+				replyToId: replyTo,
+				mentions: parseMentions(form.get('mentions')),
+			});
 		} catch (e) {
 			return fail(statusOf(e), { error: messageOf(e, 'Failed to send'), text });
 		}

@@ -493,6 +493,7 @@
 					const saveEdit = own.saveEdit();
 					if (saveEdit) return saveEdit;
 					const id = addPending(String(formData.get('text') ?? '').trim(), replyTo, parseMentions(formData.get('mentions')));
+					formData.set('newId', id);
 					text = '';
 					replyTo = null;
 					sending = true;

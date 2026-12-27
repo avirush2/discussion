@@ -205,6 +205,7 @@
 				const saveEdit = own.saveEdit();
 				if (saveEdit) return saveEdit;
 				const mine = pendingMessage(root, String(formData.get('text') ?? '').trim(), data.uid, replyTo, parseMentions(formData.get('mentions')));
+				formData.set('newId', mine.statementId);
 				pending = [...pending, mine];
 				text = '';
 				replyTo = null;

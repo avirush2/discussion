@@ -1,11 +1,11 @@
-/** Light / dark choice, stored on this device. Without one, the system setting decides. */
+/** Light / dark choice, stored on this device. Without one, the app opens light. */
 import { writable } from 'svelte/store';
 
 export type Theme = 'dark' | 'light';
 
 const STORAGE_KEY = 'chat.theme';
 
-export const theme = writable<Theme>('dark');
+export const theme = writable<Theme>('light');
 
 function show(next: Theme): void {
 	theme.set(next);
@@ -27,8 +27,7 @@ export function initTheme(): void {
 	try {
 		stored = localStorage.getItem(STORAGE_KEY);
 	} catch {
-		// Storage is blocked: follow the system setting.
+		// Storage is blocked: open light.
 	}
-	if (stored === 'dark' || stored === 'light') return show(stored);
-	show(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+	show(stored === 'dark' ? 'dark' : 'light');
 }

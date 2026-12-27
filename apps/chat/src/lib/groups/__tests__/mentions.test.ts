@@ -23,6 +23,13 @@ describe('splitMentions', () => {
 		expect(tagged('me@Dana.com @Someone @', ['Dana'])).toEqual([]);
 	});
 
+	it('leaves an @ inside a web address alone, but not the one after it', () => {
+		expect(tagged('https://medium.com/@Dana', ['Dana'])).toEqual([]);
+		expect(tagged('www.medium.com/@Dana/post', ['Dana'])).toEqual([]);
+		expect(tagged('https://medium.com/@Dana @Dana', ['Dana'])).toEqual(['@Dana']);
+		expect(tagged('@Dana/@Eli', ['Dana', 'Eli'])).toEqual(['@Dana', '@Eli']);
+	});
+
 	it('loses no character', () => {
 		for (const text of ['', '@@Dana @Dana', 'a @Dana\n@Dana!', '@Dana😀']) {
 			expect(splitMentions(text, ['Dana']).map((p) => p.text).join('')).toBe(text);
@@ -51,6 +58,7 @@ describe('mentionQuery', () => {
 		expect(mentionQuery('@Da', 0)).toBeNull();
 		expect(mentionQuery('me@Da', 5)).toBeNull();
 		expect(mentionQuery('@ Da', 4)).toBeNull();
+		expect(mentionQuery('https://medium.com/@Da', 22)).toBeNull();
 		expect(mentionQuery('@Da\nna', 6)).toBeNull();
 	});
 });

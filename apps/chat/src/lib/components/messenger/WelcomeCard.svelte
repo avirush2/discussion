@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { desktop, waitingForBrowser } from '$lib/desktop';
+	import { t } from '$lib/i18n';
 
 	/** One centred message with one main button: sign in, accept an invite. */
 	let {
@@ -25,8 +27,16 @@
 	<section class="welcome__card">
 		<img class="welcome__logo" src="/icons/wizcol-chat.svg" alt="" width="72" height="72" />
 		<h2>{title}</h2>
-		<p class="muted">{text}</p>
-		<button class="primary-btn welcome__btn" {onclick} disabled={busy}>{action}</button>
+		{#if $waitingForBrowser}
+			<!-- Whoever closed the browser page can open it again. -->
+			<p class="muted" role="status">{$t('Finish signing in in your browser, then come back here.')}</p>
+			<button class="primary-btn welcome__btn" onclick={() => void desktop()?.signIn()}>
+				{$t('Open the browser again')}
+			</button>
+		{:else}
+			<p class="muted">{text}</p>
+			<button class="primary-btn welcome__btn" {onclick} disabled={busy}>{action}</button>
+		{/if}
 		{#if error}<p class="welcome__error" role="alert">{error}</p>{/if}
 		{@render children?.()}
 	</section>

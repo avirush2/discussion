@@ -9,10 +9,12 @@ const MAX_AGE_MS = 60_000;
 export interface PopUpRules {
 	inApp: boolean;
 	quiet: Set<string>;
+	/** Notifications of the desktop app may show while the person looks elsewhere. */
+	away: boolean;
 }
 
 /** Without an answer: pop-ups on, the default. */
-const DEFAULT_RULES: PopUpRules = { inApp: true, quiet: new Set() };
+const DEFAULT_RULES: PopUpRules = { inApp: true, quiet: new Set(), away: true };
 
 let kept: { at: number; rules: Promise<PopUpRules> } | null = null;
 
@@ -20,9 +22,13 @@ async function ask(asked: number): Promise<PopUpRules> {
 	try {
 		const res = await fetch('/api/notifications/popups');
 		if (!res.ok) throw new Error(`status ${res.status}`);
-		const { inApp, quiet } = (await res.json()) as { inApp: boolean; quiet: string[] };
+		const { inApp, quiet, away = true } = (await res.json()) as {
+			inApp: boolean;
+			quiet: string[];
+			away?: boolean;
+		};
 
-		return { inApp, quiet: new Set(quiet) };
+		return { inApp, quiet: new Set(quiet), away };
 	} catch {
 		// Ask again next time rather than keep a guess for a minute; a newer
 		// question asked meanwhile stays.

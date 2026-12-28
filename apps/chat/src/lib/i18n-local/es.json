@@ -142,5 +142,12 @@
   "All messages": "Todos los mensajes",
   "Only when I am tagged": "Solo cuando me mencionan",
   "Nothing": "Nada",
-  "Unread messages are always counted. Reply branches have a bell of their own.": "Los mensajes sin leer siempre se cuentan. Las ramas de respuestas tienen su propia campana."
+  "Unread messages are always counted. Reply branches have a bell of their own.": "Los mensajes sin leer siempre se cuentan. Las ramas de respuestas tienen su propia campana.",
+  "Finish signing in in your browser, then come back here.": "Termina de iniciar sesión en el navegador y vuelve aquí.",
+  "Open the browser again": "Abrir el navegador de nuevo",
+  "Sign in to the desktop app": "Iniciar sesión en la aplicación de escritorio",
+  "This page only works when the desktop app opens it.": "Esta página solo funciona cuando la abre la aplicación de escritorio.",
+  "You are signed in. You can close this page and go back to the app.": "Has iniciado sesión. Puedes cerrar esta página y volver a la aplicación.",
+  "Continue with Google to sign in to WizCol-Chat on this computer.": "Continúa con Google para iniciar sesión en WizCol-Chat en este ordenador.",
+  "Open WizCol-Chat": "Abrir WizCol-Chat"
 }

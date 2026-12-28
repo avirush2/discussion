@@ -7,6 +7,7 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { t, tp } from '$lib/i18n';
+	import { Announced } from '$lib/announced';
 	import { isMentionNotice } from '$lib/groups/mentions';
 	import { afterNavigate, goto, invalidate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
@@ -47,9 +48,7 @@
 		stopWatching = watchGroups(groupIds, onGroupChange);
 	}
 
-	/** Messages that had their toast: one that tags me arrives as a message and as a notice. */
-	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- nothing on screen shows it
-	const announced = new Set<string>();
+	const announced = new Announced();
 
 	/**
 	 * Calls me to the news. In the desktop app, which keeps running when its window
@@ -74,7 +73,7 @@
 		if (reading() || announced.has(message.statementId) || !(await mayPopUp(group.statementId))) return;
 		// Signed out, or opened the group, while waiting for the answer.
 		if (gone || reading()) return;
-		announced.add(message.statementId);
+		announced.add(message.statementId, message.createdAt);
 		const sender = message.creator?.displayName;
 		const title = isAnnouncements(group) ? $t('Announcements') : group.statement;
 		const body = sender ? `${sender}: ${message.statement}` : message.statement;
@@ -92,14 +91,14 @@
 		const tagsMe = isMentionNotice(notice);
 		const seen = () =>
 			gone ||
-			announced.has(notice.statementId) ||
+			announced.has(notice.statementId, tagsMe ? notice.createdAt : 0) ||
 			(!tagsMe && watched.split(',').includes(parentId)) ||
 			(onScreen() && document.hasFocus());
 		// Followed for a daily or weekly summary, or muted: it waits in the notification center.
 		// Being tagged is told also in a quieted group: the server already asked the group's own choice.
 		const wanted = async () => (tagsMe ? (await popUpRules()).inApp : mayPopUp(parentId));
 		if (seen() || !(await wanted()) || seen()) return;
-		announced.add(notice.statementId);
+		announced.add(notice.statementId, notice.createdAt);
 		const title = tagsMe ? $tp('{{name}} mentioned you', { name: creatorName }) : (notice.parentStatement ?? $t('New activity'));
 		const body = creatorName && !tagsMe ? `${creatorName}: ${text}` : text;
 		const targetPath = noticeLink(notice)?.href;

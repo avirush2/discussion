@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MentionPicks } from '../mentionPicks.svelte';
-import { mentionedIn } from '../mentions';
 
 const FIRST = { uid: 'dana1', name: 'Dana' };
 const SECOND = { uid: 'dana2', name: 'Dana' };
@@ -9,7 +8,7 @@ const MEMBERS = [FIRST, SECOND];
 describe('MentionPicks', () => {
 	let picks: MentionPicks;
 	const meant = (text: string, stored?: typeof MEMBERS, members = MEMBERS) =>
-		mentionedIn(text, picks.candidates(members, stored)).map((m) => m.uid);
+		picks.taggedIn(text, members, stored).map((m) => m.uid);
 
 	beforeEach(() => {
 		picks = new MentionPicks();
@@ -41,6 +40,24 @@ describe('MentionPicks', () => {
 		picks.replacedBy('', false);
 		expect(picks.replacedBy('@Dana ', false)).toBe(true);
 		expect(meant('@Dana ')).toEqual(['dana2']);
+	});
+
+	it('means both people of one name when I chose both, also while editing', () => {
+		picks.choose(FIRST, '@Dana @Dana ');
+		expect(meant('@Dana @Dana ')).toEqual(['dana1', 'dana2']);
+		picks.replacedBy('', false);
+		picks.replacedBy('@Dana @Dana ', true);
+		expect(meant('@Dana @Dana ', [FIRST, SECOND])).toEqual(['dana1', 'dana2']);
+	});
+
+	it('means only the one I chose when the name is there twice', () => {
+		expect(meant('@Dana @Dana ')).toEqual(['dana2']);
+	});
+
+	it('forgets a choice I took back, also when its name comes back later', () => {
+		picks.choose(FIRST, '@Dana ');
+		picks.choose(FIRST, '@Dana @Dana ');
+		expect(meant('@Dana @Dana ')).toEqual(['dana1']);
 	});
 
 	it('does not take a choice along to a group that person is not in', () => {

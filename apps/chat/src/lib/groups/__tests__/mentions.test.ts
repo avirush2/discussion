@@ -19,6 +19,11 @@ describe('splitMentions', () => {
 		expect(tagged('@Danai', ['Dana'])).toEqual([]);
 	});
 
+	it('does not mind capital letters, and keeps the text as it was written', () => {
+		expect(tagged('hi @dana levi and @DANA', ['Dana Levi', 'Dana'])).toEqual(['@dana levi', '@DANA']);
+		expect(tagged('@danai', ['Dana'])).toEqual([]);
+	});
+
 	it('leaves addresses and unknown names alone', () => {
 		expect(tagged('me@Dana.com @Someone @', ['Dana'])).toEqual([]);
 	});
@@ -41,8 +46,21 @@ describe('mentionedIn', () => {
 	it('keeps only those still in the text, once each', () => {
 		const dana = { uid: 'd', name: 'Dana' };
 		const people = [dana, { uid: 'd2', name: 'Dana' }, { uid: 'e', name: 'Eli' }];
-		expect(mentionedIn('@Dana and @Dana', people)).toEqual([dana]);
-		expect(mentionedIn('Dana', people)).toEqual([]);
+		expect(mentionedIn('@Dana and @Dana', [], people)).toEqual([dana]);
+		expect(mentionedIn('@Dana', people)).toEqual([dana]);
+		expect(mentionedIn('Dana', people, people)).toEqual([]);
+	});
+
+	it('finds two people of one name when both were chosen, but nobody twice', () => {
+		const [one, two] = [{ uid: 'd', name: 'Dana' }, { uid: 'd2', name: 'Dana' }];
+		expect(mentionedIn('@Dana and @dana', [one, two])).toEqual([one, two]);
+		expect(mentionedIn('@Dana and @Dana', [one, { ...one }])).toEqual([one]);
+	});
+
+	it('prefers the name written exactly so', () => {
+		const [small, big] = [{ uid: 's', name: 'dana' }, { uid: 'b', name: 'Dana' }];
+		expect(mentionedIn('@Dana', [], [small, big])).toEqual([big]);
+		expect(mentionedIn('@DANA', [], [small, big])).toEqual([small]);
 	});
 });
 

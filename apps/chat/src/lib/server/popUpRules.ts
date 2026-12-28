@@ -6,12 +6,15 @@
 import { Collections, NotificationFrequency, createDefaultNotificationSettings } from '@freedi/shared-types';
 import type { NotificationSettings, StatementSubscription } from '@freedi/shared-types';
 import { adminDb } from './firebaseAdmin';
+import { inQuietHours } from './pushAllowed';
 
 export interface PopUpRules {
 	/** The account allows pop-ups inside the app. */
 	inApp: boolean;
 	/** Groups and questions that should not pop up. */
 	quiet: string[];
+	/** The desktop app may notify now, while the person looks elsewhere. */
+	away: boolean;
 }
 
 type Subscription = Pick<
@@ -34,6 +37,11 @@ export function accountAllowsInApp(settings: NotificationSettings): boolean {
 	return !settings.muted && settings.defaultChannels?.inApp !== false;
 }
 
+/** Like a push: not in quiet hours, and not when pushes are off. */
+export function allowsWhileAway(settings: NotificationSettings, now: number): boolean {
+	return settings.defaultChannels?.push !== false && !inQuietHours(settings.quietHours, now);
+}
+
 export async function popUpRulesOf(uid: string): Promise<PopUpRules> {
 	const now = Date.now();
 	const [settingsSnap, subs] = await Promise.all([
@@ -48,5 +56,5 @@ export async function popUpRulesOf(uid: string): Promise<PopUpRules> {
 		.filter((sub) => quietSubscription(settings, sub, now))
 		.map((sub) => sub.statementId);
 
-	return { inApp: accountAllowsInApp(settings), quiet };
+	return { inApp: accountAllowsInApp(settings), quiet, away: allowsWhileAway(settings, now) };
 }

@@ -142,5 +142,12 @@
   "All messages": "Alle berichten",
   "Only when I am tagged": "Alleen als ik genoemd word",
   "Nothing": "Niets",
-  "Unread messages are always counted. Reply branches have a bell of their own.": "Ongelezen berichten worden altijd geteld. Antwoordtakken hebben een eigen bel."
+  "Unread messages are always counted. Reply branches have a bell of their own.": "Ongelezen berichten worden altijd geteld. Antwoordtakken hebben een eigen bel.",
+  "Finish signing in in your browser, then come back here.": "Rond het inloggen af in je browser en kom dan hier terug.",
+  "Open the browser again": "Browser opnieuw openen",
+  "Sign in to the desktop app": "Inloggen bij de desktop-app",
+  "This page only works when the desktop app opens it.": "Deze pagina werkt alleen als de desktop-app hem opent.",
+  "You are signed in. You can close this page and go back to the app.": "Je bent ingelogd. Je kunt deze pagina sluiten en teruggaan naar de app.",
+  "Continue with Google to sign in to WizCol-Chat on this computer.": "Ga verder met Google om op deze computer in te loggen bij WizCol-Chat.",
+  "Open WizCol-Chat": "WizCol-Chat openen"
 }

@@ -142,5 +142,12 @@
   "All messages": "Alle Nachrichten",
   "Only when I am tagged": "Nur wenn ich erwähnt werde",
   "Nothing": "Nichts",
-  "Unread messages are always counted. Reply branches have a bell of their own.": "Ungelesene Nachrichten werden immer gezählt. Antwortzweige haben eine eigene Glocke."
+  "Unread messages are always counted. Reply branches have a bell of their own.": "Ungelesene Nachrichten werden immer gezählt. Antwortzweige haben eine eigene Glocke.",
+  "Finish signing in in your browser, then come back here.": "Schließe die Anmeldung im Browser ab und komm dann hierher zurück.",
+  "Open the browser again": "Browser erneut öffnen",
+  "Sign in to the desktop app": "Bei der Desktop-App anmelden",
+  "This page only works when the desktop app opens it.": "Diese Seite funktioniert nur, wenn die Desktop-App sie öffnet.",
+  "You are signed in. You can close this page and go back to the app.": "Du bist angemeldet. Du kannst diese Seite schließen und zur App zurückkehren.",
+  "Continue with Google to sign in to WizCol-Chat on this computer.": "Fahre mit Google fort, um dich auf diesem Computer bei WizCol-Chat anzumelden.",
+  "Open WizCol-Chat": "WizCol-Chat öffnen"
 }

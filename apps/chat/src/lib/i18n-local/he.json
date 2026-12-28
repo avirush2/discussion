@@ -142,5 +142,12 @@
   "All messages": "כל ההודעות",
   "Only when I am tagged": "רק כשמתייגים אותי",
   "Nothing": "כלום",
-  "Unread messages are always counted. Reply branches have a bell of their own.": "הודעות שלא נקראו נספרות תמיד. לענפי תגובות יש פעמון משלהם."
+  "Unread messages are always counted. Reply branches have a bell of their own.": "הודעות שלא נקראו נספרות תמיד. לענפי תגובות יש פעמון משלהם.",
+  "Finish signing in in your browser, then come back here.": "סיימו את ההתחברות בדפדפן וחזרו לכאן.",
+  "Open the browser again": "פתיחת הדפדפן שוב",
+  "Sign in to the desktop app": "התחברות לאפליקציה במחשב",
+  "This page only works when the desktop app opens it.": "הדף הזה פועל רק כשהאפליקציה במחשב פותחת אותו.",
+  "You are signed in. You can close this page and go back to the app.": "התחברת. אפשר לסגור את הדף ולחזור לאפליקציה.",
+  "Continue with Google to sign in to WizCol-Chat on this computer.": "המשיכו עם Google כדי להתחבר ל-WizCol-Chat במחשב הזה.",
+  "Open WizCol-Chat": "פתיחת WizCol-Chat"
 }

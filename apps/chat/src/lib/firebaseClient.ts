@@ -14,9 +14,10 @@
 import { get } from 'svelte/store';
 import type { FirebaseApp } from 'firebase/app';
 import type { Firestore } from 'firebase/firestore';
-import type { Auth } from 'firebase/auth';
+import type { Auth, UserCredential } from 'firebase/auth';
 import type { Functions } from 'firebase/functions';
 import { clearBadge } from './badge';
+import { desktop, signInInBrowser } from './desktop';
 import { t } from './i18n';
 import { forgetDevice } from './push';
 import { forgetScreens } from './screens';
@@ -197,11 +198,45 @@ export async function startSession(idToken: string): Promise<boolean> {
 	return res.ok;
 }
 
-/** Google sign-in in a pop-up, then the server session. Throws when either fails. */
-export async function signInWithGoogle(): Promise<void> {
+/** Google sign-in: in a pop-up, or through the browser in the desktop app. */
+export async function googleSignIn(): Promise<UserCredential> {
 	const a = await auth();
-	const { GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
-	const cred = await signInWithPopup(a, new GoogleAuthProvider());
+	const { GoogleAuthProvider, signInWithCredential, signInWithPopup } = await import('firebase/auth');
+	const app = desktop();
+	if (!app) return signInWithPopup(a, new GoogleAuthProvider());
+	const idToken = await signInInBrowser(app);
+	if (!idToken) throw new Error(get(t)('Sign-in failed'));
+
+	return signInWithCredential(a, GoogleAuthProvider.credential(idToken));
+}
+
+/**
+ * Google's ID token for the desktop app. Uses a Firebase app of its own that
+ * remembers nothing, so whoever is signed in in this browser stays so.
+ */
+export async function googleIdToken(): Promise<string> {
+	const { initializeApp, deleteApp } = await import('firebase/app');
+	const { browserPopupRedirectResolver, connectAuthEmulator, GoogleAuthProvider, inMemoryPersistence, initializeAuth, signInWithPopup } =
+		await import('firebase/auth');
+	const app = initializeApp(firebaseConfig, 'desktop-signin');
+	try {
+		const a = initializeAuth(app, {
+			persistence: inMemoryPersistence,
+			popupRedirectResolver: browserPopupRedirectResolver,
+		});
+		if (useEmulators()) connectAuthEmulator(a, 'http://127.0.0.1:9099', { disableWarnings: true });
+		const idToken = GoogleAuthProvider.credentialFromResult(await signInWithPopup(a, new GoogleAuthProvider()))?.idToken;
+		if (!idToken) throw new Error(get(t)('Sign-in failed'));
+
+		return idToken;
+	} finally {
+		await deleteApp(app);
+	}
+}
+
+/** Google sign-in, then the server session. Throws when either fails. */
+export async function signInWithGoogle(): Promise<void> {
+	const cred = await googleSignIn();
 	if (!(await startSession(await cred.user.getIdToken()))) throw new Error(get(t)('Session creation failed'));
 }
 

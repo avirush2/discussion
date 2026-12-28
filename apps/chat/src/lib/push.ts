@@ -8,6 +8,7 @@
  * token it minted. Everything here dynamically imports the Firebase SDK so
  * nothing lands in the SSR/first-paint bundle.
  */
+import { desktop } from './desktop';
 import { forgetPopUpRules } from './popUpRules';
 import type { FirebaseApp } from 'firebase/app';
 import type { Messaging, MessagePayload } from 'firebase/messaging';
@@ -39,6 +40,7 @@ export function isIOS(): boolean {
 
 export function isStandalone(): boolean {
 	if (typeof window === 'undefined') return false;
+	if (desktop()) return true;
 	const displayMode = window.matchMedia('(display-mode: standalone)').matches;
 	const iosStandalone =
 		'standalone' in window.navigator &&
@@ -50,6 +52,8 @@ export function isStandalone(): boolean {
 /** Whether this browser/context can receive web push at all. */
 export function getPushSupport(): PushSupport {
 	if (typeof window === 'undefined') return { supported: false, reason: 'ssr' };
+	// Electron has the push API but no push service behind it. See `NotificationListener`.
+	if (desktop()) return { supported: false, reason: 'desktop-app' };
 	if (!('serviceWorker' in navigator)) return { supported: false, reason: 'no-service-worker' };
 	if (!('Notification' in window)) return { supported: false, reason: 'no-notification-api' };
 	if (!('PushManager' in window)) return { supported: false, reason: 'no-push-manager' };

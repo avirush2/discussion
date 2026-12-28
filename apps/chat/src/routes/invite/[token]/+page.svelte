@@ -2,7 +2,7 @@
 	import { get } from 'svelte/store';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { auth, functionsClient, startSession } from '$lib/firebaseClient';
+	import { functionsClient, googleSignIn, startSession } from '$lib/firebaseClient';
 	import { t } from '$lib/i18n';
 	import AppBar from '$lib/components/messenger/AppBar.svelte';
 	import WelcomeCard from '$lib/components/messenger/WelcomeCard.svelte';
@@ -17,9 +17,7 @@
 		busy = true;
 		errorMsg = '';
 		try {
-			const a = await auth();
-			const { GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
-			const cred = await signInWithPopup(a, new GoogleAuthProvider());
+			const cred = await googleSignIn();
 			const idToken = await cred.user.getIdToken();
 			await startSession(idToken);
 

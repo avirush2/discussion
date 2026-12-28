@@ -142,5 +142,12 @@
   "All messages": "كل الرسائل",
   "Only when I am tagged": "فقط عند الإشارة إليّ",
   "Nothing": "لا شيء",
-  "Unread messages are always counted. Reply branches have a bell of their own.": "تُحتسب الرسائل غير المقروءة دائمًا. لفروع الردود جرس خاص بها."
+  "Unread messages are always counted. Reply branches have a bell of their own.": "تُحتسب الرسائل غير المقروءة دائمًا. لفروع الردود جرس خاص بها.",
+  "Finish signing in in your browser, then come back here.": "أكمل تسجيل الدخول في المتصفح، ثم عد إلى هنا.",
+  "Open the browser again": "فتح المتصفح مرة أخرى",
+  "Sign in to the desktop app": "تسجيل الدخول إلى تطبيق سطح المكتب",
+  "This page only works when the desktop app opens it.": "تعمل هذه الصفحة فقط عندما يفتحها تطبيق سطح المكتب.",
+  "You are signed in. You can close this page and go back to the app.": "تم تسجيل الدخول. يمكنك إغلاق هذه الصفحة والعودة إلى التطبيق.",
+  "Continue with Google to sign in to WizCol-Chat on this computer.": "تابع باستخدام Google لتسجيل الدخول إلى WizCol-Chat على هذا الكمبيوتر.",
+  "Open WizCol-Chat": "فتح WizCol-Chat"
 }

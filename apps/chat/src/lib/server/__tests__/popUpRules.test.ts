@@ -3,7 +3,7 @@ import { NotificationFrequency, createDefaultNotificationSettings } from '@freed
 
 vi.mock('../firebaseAdmin', () => ({ adminDb: {} }));
 
-import { accountAllowsInApp, quietSubscription } from '../popUpRules';
+import { accountAllowsInApp, allowsWhileAway, quietSubscription } from '../popUpRules';
 
 const NOW = 1_000_000;
 const settings = createDefaultNotificationSettings('u1', NOW, 'UTC');
@@ -41,5 +41,22 @@ describe('accountAllowsInApp', () => {
 		expect(accountAllowsInApp(settings)).toBe(true);
 		expect(accountAllowsInApp({ ...settings, muted: true })).toBe(false);
 		expect(accountAllowsInApp({ ...settings, defaultChannels: { ...settings.defaultChannels, inApp: false } })).toBe(false);
+	});
+});
+
+describe('allowsWhileAway', () => {
+	const noon = Date.UTC(2026, 0, 1, 12);
+	const quietHours = { enabled: true, startTime: '11:00', endTime: '13:00', timezone: 'Etc/UTC' };
+
+	it('is silent in quiet hours only', () => {
+		expect(allowsWhileAway({ ...settings, quietHours }, noon)).toBe(false);
+		expect(allowsWhileAway({ ...settings, quietHours }, noon + 2 * 3_600_000)).toBe(true);
+	});
+
+	it('is silent when pushes are off', () => {
+		const defaultChannels = { ...settings.defaultChannels, push: false };
+		const awake = { ...quietHours, enabled: false };
+		expect(allowsWhileAway({ ...settings, quietHours: awake }, noon)).toBe(true);
+		expect(allowsWhileAway({ ...settings, quietHours: awake, defaultChannels }, noon)).toBe(false);
 	});
 });

@@ -142,5 +142,12 @@
   "All messages": "همهٔ پیام‌ها",
   "Only when I am tagged": "فقط وقتی از من نام برده شود",
   "Nothing": "هیچ‌کدام",
-  "Unread messages are always counted. Reply branches have a bell of their own.": "پیام‌های خوانده‌نشده همیشه شمرده می‌شوند. شاخه‌های پاسخ زنگ خودشان را دارند."
+  "Unread messages are always counted. Reply branches have a bell of their own.": "پیام‌های خوانده‌نشده همیشه شمرده می‌شوند. شاخه‌های پاسخ زنگ خودشان را دارند.",
+  "Finish signing in in your browser, then come back here.": "ورود را در مرورگر کامل کنید و سپس به اینجا برگردید.",
+  "Open the browser again": "باز کردن دوباره مرورگر",
+  "Sign in to the desktop app": "ورود به برنامه دسکتاپ",
+  "This page only works when the desktop app opens it.": "این صفحه فقط وقتی کار می‌کند که برنامه دسکتاپ آن را باز کند.",
+  "You are signed in. You can close this page and go back to the app.": "وارد شدید. می‌توانید این صفحه را ببندید و به برنامه برگردید.",
+  "Continue with Google to sign in to WizCol-Chat on this computer.": "برای ورود به WizCol-Chat در این رایانه با Google ادامه دهید.",
+  "Open WizCol-Chat": "باز کردن WizCol-Chat"
 }

@@ -30,6 +30,8 @@
 	import { MessageVotes } from '$lib/groups/messageVotes.svelte';
 	import VoteCount from '$lib/components/messenger/VoteCount.svelte';
 	import { branchPath } from '$lib/groups/model';
+	import { goneText, mayHide } from '$lib/groups/hidden';
+	import ModerateMessage from '$lib/components/messenger/ModerateMessage.svelte';
 	import { parseMentions, type Mention } from '$lib/groups/mentions';
 	import { pendingMessage } from '$lib/groups/pending';
 
@@ -110,7 +112,15 @@
 		return false;
 	});
 	const people = $derived(data.members.filter((m) => m.uid !== data.uid));
-	const authorOf = $derived(new Map(messages.map((m) => [m.statementId, m.creatorId])));
+	const byId = $derived(new Map(messages.map((m) => [m.statementId, m])));
+	/** The message an admin was asked to hide or to bring back. */
+	let moderating = $state<Statement | null>(null);
+	const roleOf = $derived(new Map(data.members.map((m) => [m.uid, m.role])));
+	/** The page does not know the community's admins: the server refuses the rest. */
+	const mayModerate = (message: Statement) =>
+		message.creatorId !== data.uid &&
+		!pendingIds.has(message.statementId) &&
+		mayHide({ group: data.role, community: data.communityRole }, { group: roleOf.get(message.creatorId), community: null });
 	const names = $derived(
 		new Map([
 			...messages.map((m) => [m.creatorId, m.creator?.displayName ?? ''] as const),
@@ -242,6 +252,7 @@
 		pending = [];
 		replyTo = null;
 		own.reset();
+		moderating = null;
 		reactions.reset();
 		votes.reset();
 		scrollToStart();
@@ -428,7 +439,7 @@
 							ticks={pendingIds.has(row.message.statementId)
 								? 'pending'
 								: ticksFor(row.message, readUpTo)}
-							quotedSenderId={row.message.replyTo ? authorOf.get(row.message.replyTo.statementId) : undefined}
+							quoted={row.message.replyTo ? byId.get(row.message.replyTo.statementId) : undefined}
 							reactions={reactions.of(row.message)}
 							onReact={data.canReact && !pendingIds.has(row.message.statementId)
 								? (message, anchor) => (reactions.target = { message, anchor })
@@ -437,12 +448,13 @@
 							onReply={data.canPost && !pendingIds.has(row.message.statementId) ? startReply : undefined}
 							onEdit={mine && !pendingIds.has(row.message.statementId) ? own.startEdit : undefined}
 							onDelete={mine && !pendingIds.has(row.message.statementId) ? own.askDelete : undefined}
+							onModerate={mayModerate(row.message) ? (message) => (moderating = message) : undefined}
 							onQuoteClick={jumpTo}
 							branchHref={data.canPost && !pendingIds.has(row.message.statementId)
 								? branchPath(groupId, row.message.statementId)
 								: undefined}
 						/>
-						{#if !row.message.deletedAt}<VoteCount counts={votes.counts(row.message)} vote={votes.mine(row.message)} {mine} />{/if}
+						{#if !goneText(row.message)}<VoteCount counts={votes.counts(row.message)} vote={votes.mine(row.message)} {mine} />{/if}
 						<BranchLink message={row.message} {mine} href={branchPath(groupId, row.message.statementId)} />
 					</li>
 				{/if}
@@ -470,6 +482,7 @@
 </div>
 
 <DeleteMessage bind:message={own.deleting} />
+<ModerateMessage bind:message={moderating} {groupId} />
 
 <ReactionLayer
 	{reactions}
@@ -480,6 +493,8 @@
 	canReact={data.canReact}
 	onEdit={data.canPost ? own.startEdit : undefined}
 	onDelete={data.canPost ? own.askDelete : undefined}
+	onHide={(message) => (moderating = message)}
+	mayHide={mayModerate}
 	branchHrefOf={(message) => (data.canPost ? branchPath(groupId, message.statementId) : undefined)}
 />
 

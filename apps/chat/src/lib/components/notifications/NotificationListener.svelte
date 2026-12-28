@@ -13,6 +13,7 @@
 	import { readingGroup, refreshBadge } from '$lib/badge';
 	import { desktop, type DesktopNotice } from '$lib/desktop';
 	import { isAnnouncements } from '$lib/groups/model';
+	import { noticeInWords } from '$lib/groups/hidden';
 	import { messageNews } from '$lib/groups/newMessages';
 	import { watchGroups } from '$lib/groups/watchGroups';
 	import { noticesReadAt } from '$lib/bell';
@@ -117,7 +118,8 @@
 	});
 
 	function onNotice(notice: NotificationType) {
-		announcing = announcing.then(() => announceNotice(notice));
+		const inWords = noticeInWords(notice, $t);
+		announcing = announcing.then(() => announceNotice(inWords));
 	}
 
 	function onGroupChange(groupId: string, group: Statement | undefined) {

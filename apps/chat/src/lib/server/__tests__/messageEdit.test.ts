@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { docs, updates, access, found, fresh } = vi.hoisted(() => ({
+const { docs, updates, access, found, fresh, hidden } = vi.hoisted(() => ({
+	hidden: new Set<string>(),
 	// What a transaction reads, when it differs from what the earlier check saw (a change in between).
 	fresh: new Map<string, Record<string, unknown>>(),
 	found: new Map<string, string[]>(),
@@ -22,7 +23,8 @@ vi.mock('../firebaseAdmin', () => ({
 		runTransaction: async (run: (tx: unknown) => Promise<void>) =>
 			run({
 				get: async (ref: string) => {
-					const id = ref.split('/')[1];
+					const [collection, id] = ref.split('/');
+					if (collection === 'chatHidden') return { data: () => (hidden.has(id) ? {} : undefined) };
 					const data = fresh.get(id) ?? docs.get(id);
 
 					return { data: () => data };
@@ -198,6 +200,14 @@ describe('races and branch previews', () => {
 		fresh.set('m1', message({ deletedAt: 9, statement: '' }));
 		await expect(editMessage(ME, 'g1', 'm1', 'back again')).rejects.toMatchObject({ status: 409 });
 		expect(updates).toHaveLength(0);
+	});
+
+	it('refuses a hidden message, also when its writer took the mark off', async () => {
+		hidden.add('m1');
+		await expect(editMessage(ME, 'g1', 'm1', 'again')).rejects.toMatchObject({ status: 409 });
+		await expect(deleteMessage(ME, 'g1', 'm1')).rejects.toMatchObject({ status: 409 });
+		expect(updates).toHaveLength(0);
+		hidden.clear();
 	});
 
 	it('a delete that lost the race to another delete writes nothing', async () => {

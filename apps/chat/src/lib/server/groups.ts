@@ -384,6 +384,8 @@ export interface BranchLoad {
 	/** My votes on the message and its replies. */
 	myVotes: Votes;
 	members: MemberSummary[];
+	role: Role | null;
+	communityRole: Role | null;
 	canPost: boolean;
 	canReact: boolean;
 	isAnnouncements: boolean;
@@ -393,12 +395,12 @@ export interface BranchLoad {
 export async function loadBranch(messageId: string, uid: string): Promise<BranchLoad> {
 	const root = await getStatement(messageId);
 	if (!root || !isMessage(root)) throw error(404, 'Message not found');
-	const { group, canRead: readable, canPost, canReact, isAnnouncements } = await openGroup(root.parentId, uid);
+	const { group, role, communityRole, canRead: readable, canPost, canReact, isAnnouncements } = await openGroup(root.parentId, uid);
 	if (!readable) throw error(403, 'Not allowed');
 	const [replies, { active }] = await Promise.all([messagesUnder(messageId), membersOf(group.statementId)]);
 	const myVotes = await votesOf(uid, [root, ...replies]);
 
-	return { group, root, replies, myVotes, members: sortMembers(active, uid), canPost, canReact, isAnnouncements };
+	return { group, root, replies, myVotes, members: sortMembers(active, uid), role, communityRole, canPost, canReact, isAnnouncements };
 }
 
 /**

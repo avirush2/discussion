@@ -2,6 +2,7 @@
 import { error } from '@sveltejs/kit';
 import { Collections } from '@freedi/shared-types';
 import type { Evaluation, Statement } from '@freedi/shared-types';
+import { goneText } from '$lib/groups/hidden';
 import { canVoteOn, voteOf, type Vote, type Votes } from '$lib/groups/votes';
 import { adminDb } from './firebaseAdmin';
 import { withTimeout } from './conversation';
@@ -25,7 +26,7 @@ export async function setVote(user: SessionUser, groupId: string, messageId: str
 	await adminDb.runTransaction(async (tx) => {
 		const fresh = (await tx.get(messageRef)).data() as Statement | undefined;
 		const before = (await tx.get(ref)).data() as Evaluation | undefined;
-		if (!fresh || fresh.deletedAt) throw error(409, 'This message was deleted');
+		if (!fresh || goneText(fresh)) throw error(409, 'This message is gone');
 		if ((before?.evaluation ?? 0) === vote) return;
 
 		if (vote === 0) tx.delete(ref);

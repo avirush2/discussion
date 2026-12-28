@@ -32,8 +32,6 @@ jobs:
       - run: npm test
       - run: npm run smoke
       - run: npm run build:${{ matrix.os }}
-        env:
-          GH_TOKEN: ${{ github.token }}
       - name: Install it on Windows, start it, and quit it from the taskbar menu
         if: matrix.os == 'win'
         shell: pwsh

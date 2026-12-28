@@ -127,6 +127,11 @@
 		display: inline-block;
 		margin-bottom: var(--space-md);
 		text-decoration: none;
+
+		// Links get another colour on hover, which cannot be read on the button.
+		&:hover {
+			color: var(--text-inverse);
+		}
 	}
 	// Always dark on white, also in the dark theme: scanners need it.
 	.download__qr {

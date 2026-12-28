@@ -21,6 +21,7 @@
   },
   "build": {
     "appId": "com.wizcol.chat",
+    "publish": null,
     "files": ["src/**", "!src/**/*.test.js"],
     "directories": { "buildResources": "resources" },
     "artifactName": "WizCol-Chat-${os}.${ext}",

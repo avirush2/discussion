@@ -7,7 +7,7 @@
 	import { fitHeight } from '$lib/chat/fitHeight';
 	import { senderColour } from '$lib/groups/conversation';
 	import { SCREEN } from '$lib/screens';
-	import { matchPeople, mentionQuery, mentionedIn } from '$lib/groups/mentions';
+	import { matchPeople, mentionQuery } from '$lib/groups/mentions';
 	import { MentionPicks } from '$lib/groups/mentionPicks.svelte';
 	import type { MemberSummary } from '$lib/groups/model';
 	import Avatar from '$lib/components/Avatar.svelte';
@@ -47,12 +47,10 @@
 	const current = $derived(Math.min(active, matches.length - 1));
 	// A full name typed by hand counts too; choosing only settles which of two people with one name is meant.
 	const mentions = $derived(
-		mentionedIn(
+		picks.taggedIn(
 			text,
-			picks.candidates(
-				people.map((p) => ({ uid: p.uid, name: p.displayName })),
-				editing?.mentions,
-			),
+			people.map((p) => ({ uid: p.uid, name: p.displayName })),
+			editing?.mentions,
 		),
 	);
 

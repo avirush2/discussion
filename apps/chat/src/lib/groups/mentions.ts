@@ -33,6 +33,9 @@ function linkCheck(text: string): (at: number) => boolean {
 	return (at) => links.some(([start, end]) => at >= start && at < end);
 }
 
+/** Names are compared without regard to capital letters: "@dana levi" is Dana Levi. */
+const sameName = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+
 /** The text in pieces; the tagged names, with their @, are pieces of their own. */
 export function splitMentions(text: string, names: string[]): { text: string; tagged: boolean }[] {
 	// The longest first: "@Dana Levi" is not "@Dana" and a word.
@@ -46,7 +49,7 @@ export function splitMentions(text: string, names: string[]): { text: string; ta
 		const name = known.find((n) => {
 			const next = text.codePointAt(at + 1 + n.length);
 
-			return text.startsWith(n, at + 1) && (next === undefined || !WORD.test(String.fromCodePoint(next)));
+			return sameName(text.slice(at + 1, at + 1 + n.length), n) && (next === undefined || !WORD.test(String.fromCodePoint(next)));
 		});
 		if (!name) continue;
 		if (at > last) pieces.push({ text: text.slice(last, at), tagged: false });
@@ -58,15 +61,29 @@ export function splitMentions(text: string, names: string[]): { text: string; ta
 	return pieces;
 }
 
-/** Those of `people` whose name is tagged in the text. Of two with one name, the first. */
-export function mentionedIn(text: string, people: Mention[]): Mention[] {
-	const tagged = new Set(
-		splitMentions(text, people.map((p) => p.name))
-			.filter((piece) => piece.tagged)
-			.map((piece) => piece.text.slice(1)),
-	);
+/**
+ * Whom the text tags. `meant` are people somebody chose, the likeliest first: a
+ * name that stands there twice can mean two of them. A name that means none of
+ * them is one of `others`, and always the same one: nobody said it is two people.
+ */
+export function mentionedIn(text: string, meant: Mention[], others: Mention[] = []): Mention[] {
+	const tags = splitMentions(text, [...meant, ...others].map((p) => p.name))
+		.filter((piece) => piece.tagged)
+		.map((piece) => piece.text.slice(1));
+	const found: Mention[] = [];
 
-	return people.filter(({ name }) => tagged.delete(name)).slice(0, MAX_MENTIONS);
+	for (const person of meant) {
+		const same = found.filter((m) => sameName(m.name, person.name));
+		const places = tags.filter((tag) => sameName(tag, person.name)).length;
+		if (same.length < places && !same.some((m) => m.uid === person.uid)) found.push(person);
+	}
+	for (const tag of tags) {
+		if (found.some((m) => sameName(m.name, tag))) continue;
+		const other = others.find((m) => m.name === tag) ?? others.find((m) => sameName(m.name, tag));
+		if (other) found.push(other);
+	}
+
+	return found.slice(0, MAX_MENTIONS);
 }
 
 /** The name being typed after an @, up to the caret. */
@@ -106,15 +123,22 @@ export function parseMentions(value: unknown): Mention[] {
 }
 
 const NOTICE_SUFFIX = '_mention';
+const LATE_NOTICE_SUFFIX = `_edit${NOTICE_SUFFIX}`;
 
 /**
  * Freedi's functions write a notice for every group message, at `<uid>_<message>`.
  * A tag has one of its own beside it, so neither overwrites the other.
+ * `late`: an edit added the tag to a message that this person had read already.
  */
-export function mentionNoticeId(uid: string, messageId: string): string {
-	return `${uid}_${messageId}${NOTICE_SUFFIX}`;
+export function mentionNoticeId(uid: string, messageId: string, late = false): string {
+	return `${uid}_${messageId}${late ? LATE_NOTICE_SUFFIX : NOTICE_SUFFIX}`;
 }
 
 export function isMentionNotice(notice: Pick<NotificationType, 'notificationId'>): boolean {
 	return notice.notificationId.endsWith(NOTICE_SUFFIX);
+}
+
+/** A tag in a message that no unread count includes any more. */
+export function isLateMentionNotice(notice: Pick<NotificationType, 'notificationId'>): boolean {
+	return notice.notificationId.endsWith(LATE_NOTICE_SUFFIX);
 }

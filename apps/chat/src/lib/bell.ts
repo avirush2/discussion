@@ -7,7 +7,7 @@
 import { derived } from 'svelte/store';
 import type { NotificationType } from '@freedi/shared-types';
 import { myGroupIds, unreadTotal } from './badge';
-import { isMentionNotice } from './groups/mentions';
+import { isLateMentionNotice, isMentionNotice } from './groups/mentions';
 import { notifications } from './stores/notifications';
 
 /**
@@ -22,10 +22,13 @@ export const bellNotices = derived([notifications, myGroupIds], ([$notifications
 	);
 });
 
-/** Until my groups are known, notices wait: some of them may be group messages. */
+/**
+ * Until my groups are known, notices wait: some of them may be group messages.
+ * A tag that an edit added to a message I had read is in no group's count.
+ */
 export const bellCount = derived(
 	[unreadTotal, bellNotices, myGroupIds],
-	([$unread, $notices, $ids]) => $unread + ($ids ? $notices.filter((n) => !n.read && !$ids.has(n.parentId)).length : 0),
+	([$unread, $notices, $ids]) => $unread + ($ids ? $notices.filter((n) => !n.read && (isLateMentionNotice(n) || !$ids.has(n.parentId))).length : 0),
 );
 
 /** The conversation at this address: a group, a community, a question or a reply branch. */

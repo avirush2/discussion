@@ -3,10 +3,10 @@
  * can have one name, and only the choice says which of them is meant, so it must
  * not outlive its text: the next message may mean the other one.
  */
-import type { Mention } from './mentions';
+import { mentionedIn, type Mention } from './mentions';
 
 export class MentionPicks {
-	/** The latest first: of two people with one name, the last one chosen is meant. */
+	/** The latest first: a name that stands in the text once means the last one chosen. */
 	#chosen = $state<Mention[]>([]);
 	/** The text as the box itself last changed it. Any other text was put there by the page. */
 	#text = '';
@@ -18,9 +18,9 @@ export class MentionPicks {
 		this.#text = text;
 	}
 
-	/** I chose this person, which made the text `text`. */
+	/** I chose this person, which made the text `text`. Whoever has no place left in it is not meant any more. */
 	choose(person: Mention, text: string) {
-		this.#chosen = [person, ...this.#chosen.filter((m) => m.name !== person.name)];
+		this.#chosen = mentionedIn(text, [person, ...this.#chosen]);
 		this.#text = text;
 	}
 
@@ -39,13 +39,13 @@ export class MentionPicks {
 	}
 
 	/**
-	 * Everybody a name in the text can mean, the likeliest first: my choice, then
-	 * whom the message I edit tagged already, then the members. A draft can move
-	 * with me to another group, where a choice from the first group means nobody.
+	 * Whom the text tags: my choice first, then whom the message I edit tagged
+	 * already, then any member of that name. A draft can move with me to another
+	 * group, where a choice from the first group means nobody.
 	 */
-	candidates(members: Mention[], stored: Mention[] = []): Mention[] {
+	taggedIn(text: string, members: Mention[], stored: Mention[] = []): Mention[] {
 		const here = this.#chosen.filter(({ uid }) => members.some((m) => m.uid === uid));
 
-		return [...here, ...stored, ...members];
+		return mentionedIn(text, [...here, ...stored], members);
 	}
 }

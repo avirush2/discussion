@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { rows, notices, send, functions } = vi.hoisted(() => ({
+const { rows, notices, removed, send, functions } = vi.hoisted(() => ({
 	rows: {} as Record<string, Record<string, Record<string, unknown>>>,
 	notices: [] as Record<string, unknown>[],
+	removed: [] as string[],
 	send: vi.fn(),
 	functions: { run: true },
 }));
@@ -17,13 +18,18 @@ vi.mock('$env/dynamic/private', () => ({
 vi.mock('firebase-admin/messaging', () => ({ getMessaging: () => ({ sendEachForMulticast: send }) }));
 vi.mock('../firebaseAdmin', () => {
 	const docOf = (name: string, id: string) => ({
+		id,
 		get: async () => ({ id, exists: id in (rows[name] ?? {}), data: () => rows[name]?.[id] }),
 	});
 
 	return {
 		adminDb: {
 			getAll: (...refs: ReturnType<typeof docOf>[]) => Promise.all(refs.map((ref) => ref.get())),
-			batch: () => ({ set: (_: unknown, n: Record<string, unknown>) => notices.push(n), commit: async () => {} }),
+			batch: () => ({
+				set: (_: unknown, n: Record<string, unknown>) => notices.push(n),
+				delete: (ref: { id: string }) => removed.push(ref.id),
+				commit: async () => {},
+			}),
 			collection: (name: string) => ({
 				doc: (id: string) => docOf(name, id),
 				where: (field: string, _: string, values: unknown[]) => ({
@@ -69,6 +75,7 @@ describe('tagging', () => {
 		vi.useFakeTimers({ now: Date.UTC(2026, 11, 21, 12, 0), toFake: ['Date'] });
 		functions.run = true;
 		notices.length = 0;
+		removed.length = 0;
 		send.mockReset();
 		send.mockImplementation(async ({ tokens }: { tokens: string[] }) => ({ responses: tokens.map(() => ({})) }));
 		rows.notificationSettings = {};
@@ -107,6 +114,29 @@ describe('tagging', () => {
 	it('writes a notice of its own, beside the one Freedi writes for the message', async () => {
 		await tell();
 		expect(notices).toMatchObject([{ userId: 'dana', notificationId: 'dana_m9_mention', targetPath: '/g/g1' }]);
+	});
+
+	it.each([
+		['read already', { seenMessageCount: 3, lastReadTimestamp: 9 }, 'dana_m9_edit_mention', 'dana_m9_mention'],
+		['read, with later ones waiting', { seenMessageCount: 2, lastReadTimestamp: 9 }, 'dana_m9_edit_mention', 'dana_m9_mention'],
+		['still unread', { seenMessageCount: 2, lastReadTimestamp: 4 }, 'dana_m9_mention', 'dana_m9_edit_mention'],
+	])('marks a tag added by an edit by whether the message was %s', async (_, sub, written, gone) => {
+		rows.statementsSubscribe['dana--g1'] = member('dana', 'Dana', sub);
+		const group = { statementId: 'g1', statement: 'Coffee', descendantMessageCount: 3 } as never;
+		await tellMentioned(message(), group, await mentionAudience([DANA], 'me', 'g1'), { edited: true });
+		expect(notices).toMatchObject([{ notificationId: written }]);
+		expect(removed).toEqual([gone]);
+	});
+
+	it('knows a name whatever its capital letters, and with a space after it', async () => {
+		rows.statementsSubscribe['dana--g1'] = member('dana', 'Dana ');
+		expect(await checkMentions('look @dana', [DANA], 'g1')).toEqual([DANA]);
+	});
+
+	it('tags two people of one name when both were chosen', async () => {
+		rows.statementsSubscribe['dana2--g1'] = member('dana2', 'Dana');
+		const two = { uid: 'dana2', name: 'Dana' };
+		expect(await checkMentions('@Dana @Dana', [DANA, two], 'g1')).toEqual([DANA, two]);
 	});
 
 	it('leaves the push to Freedi for someone who gets every message', async () => {

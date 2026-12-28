@@ -149,5 +149,19 @@
   "This page only works when the desktop app opens it.": "הדף הזה פועל רק כשהאפליקציה במחשב פותחת אותו.",
   "You are signed in. You can close this page and go back to the app.": "התחברת. אפשר לסגור את הדף ולחזור לאפליקציה.",
   "Continue with Google to sign in to WizCol-Chat on this computer.": "המשיכו עם Google כדי להתחבר ל-WizCol-Chat במחשב הזה.",
-  "Open WizCol-Chat": "פתיחת WizCol-Chat"
+  "Open WizCol-Chat": "פתיחת WizCol-Chat",
+  "Get the app": "הורדת האפליקציה",
+  "For your computer and phone, and to share": "למחשב ולטלפון, וגם לשיתוף",
+  "Open the file you downloaded, and drag WizCol-Chat to the Applications folder.": "פתחו את הקובץ שהורדתם וגררו את WizCol-Chat לתיקיית היישומים (Applications).",
+  "Open WizCol-Chat. The first time, macOS says it cannot check the app: click Done.": "פתחו את WizCol-Chat. בפעם הראשונה macOS יודיע שאין אפשרות לבדוק את האפליקציה: לחצו על „סיום” (Done).",
+  "In System Settings, open Privacy & Security, scroll down, and click Open Anyway.": "בהגדרות המערכת פתחו את „פרטיות ואבטחה” (Privacy & Security), גללו למטה ולחצו על „פתח בכל זאת” (Open Anyway).",
+  "Open the file you downloaded.": "פתחו את הקובץ שהורדתם.",
+  "If Windows shows a blue warning, click More info, and then Run anyway.": "אם Windows מציג אזהרה כחולה, לחצו על „מידע נוסף” (More info) ואז על „הפעל בכל זאת” (Run anyway).",
+  "Open this page in Chrome, and tap the ⋮ menu.": "פתחו את הדף הזה ב-Chrome והקישו על תפריט ⋮.",
+  "Choose “Install app” or “Add to Home screen”.": "בחרו „התקנת האפליקציה” או „הוספה למסך הבית”.",
+  "Open this page in Safari.": "פתחו את הדף הזה ב-Safari.",
+  "Send it to someone": "לשלוח למישהו",
+  "Scan with a phone to open this page there.": "סרקו בטלפון כדי לפתוח בו את הדף הזה.",
+  "QR code of this page": "קוד QR של הדף הזה",
+  "Download": "הורדה"
 }

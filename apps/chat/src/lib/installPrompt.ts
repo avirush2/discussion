@@ -6,6 +6,7 @@
  *
  * Import `isIOS` / `isStandalone` from `push.ts` to avoid duplicating detection.
  */
+import { writable } from 'svelte/store';
 import { isIOS, isStandalone } from './push';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -14,6 +15,8 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 let deferredPrompt: BeforeInstallPromptEvent | null = null;
+/** The browser lets a button install the app right now. */
+export const canPromptInstall = writable(false);
 const SNOOZE_KEY = 'chat.installSnoozeUntil';
 const SNOOZE_MS = 1000 * 60 * 60 * 24 * 7; // a week
 
@@ -23,6 +26,7 @@ export function initInstallCapture(): () => void {
 	const handler = (e: Event) => {
 		e.preventDefault(); // stash it; we trigger at an intent moment
 		deferredPrompt = e as BeforeInstallPromptEvent;
+		canPromptInstall.set(true);
 	};
 	window.addEventListener('beforeinstallprompt', handler);
 
@@ -78,6 +82,7 @@ export async function promptNativeInstall(): Promise<'accepted' | 'dismissed' | 
 		await deferredPrompt.prompt();
 		const { outcome } = await deferredPrompt.userChoice;
 		deferredPrompt = null;
+		canPromptInstall.set(false);
 
 		return outcome;
 	} catch {

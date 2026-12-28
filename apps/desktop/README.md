@@ -23,14 +23,25 @@ cd apps/desktop
 npm install
 npm run start:emulators   # the chat from `npm run dev:emulators`
 npm start                 # the live site
-npm run build:mac         # dist/WizCol-Chat-…-mac-arm64.dmg (Apple chip) and …-mac-x64.dmg (Intel)
-npm run build:win         # dist/WizCol-Chat-…-win-x64.exe
+npm run smoke             # opens, closes and reopens the real app
+npm run build:mac         # dist/WizCol-Chat-mac.dmg, for Apple and Intel chips
+npm run build:win         # dist/WizCol-Chat-win.exe
 ```
 
 `wizcol-chat://` links reach only a built app, so signing in works only there.
 
-## Before giving it to other people
+## Publish a version
 
-The builds are not signed. A Mac blocks a downloaded copy, and Windows shows a SmartScreen
-warning. Signing needs an Apple Developer ID and a Windows code-signing certificate.
+People download it from the site's `/download` page, which links to the newest GitHub release.
+Raise `version` in `package.json`, merge, and push a tag with the same number:
+
+```
+git tag desktop-v0.1.0 && git push origin desktop-v0.1.0
+```
+
+`.github/workflows/desktop.yml` then builds and tries it on a Mac and on Windows, and publishes it.
+Keep other releases of this repo from being marked "latest", or the links break.
+
+The installers are not signed, so a Mac and Windows warn about them; `/download` explains what to
+click. Signing needs an Apple Developer ID and a Windows code-signing certificate.
 The app does not update itself: a change in this folder needs a new download.

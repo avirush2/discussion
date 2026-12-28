@@ -10,7 +10,8 @@
   "scripts": {
     "start": "electron .",
     "start:emulators": "WIZCOL_CHAT_URL=http://localhost:3005 electron .",
-    "test": "node --test",
+    "test": "node --test src/links.test.js",
+    "smoke": "electron test/smoke.js",
     "build:mac": "electron-builder --mac --publish never",
     "build:win": "electron-builder --win --publish never"
   },
@@ -22,14 +23,14 @@
     "appId": "com.wizcol.chat",
     "files": ["src/**", "!src/**/*.test.js"],
     "directories": { "buildResources": "resources" },
-    "artifactName": "WizCol-Chat-${version}-${os}-${arch}.${ext}",
+    "artifactName": "WizCol-Chat-${os}.${ext}",
     "protocols": [{ "name": "WizCol-Chat", "schemes": ["wizcol-chat"] }],
     "mac": {
       "category": "public.app-category.social-networking",
       "icon": "resources/icon.png",
       "identity": "-",
       "hardenedRuntime": false,
-      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }]
+      "target": [{ "target": "dmg", "arch": ["universal"] }]
     },
     "win": {
       "icon": "resources/icon.png",

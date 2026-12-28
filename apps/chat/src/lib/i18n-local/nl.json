@@ -149,5 +149,19 @@
   "This page only works when the desktop app opens it.": "Deze pagina werkt alleen als de desktop-app hem opent.",
   "You are signed in. You can close this page and go back to the app.": "Je bent ingelogd. Je kunt deze pagina sluiten en teruggaan naar de app.",
   "Continue with Google to sign in to WizCol-Chat on this computer.": "Ga verder met Google om op deze computer in te loggen bij WizCol-Chat.",
-  "Open WizCol-Chat": "WizCol-Chat openen"
+  "Open WizCol-Chat": "WizCol-Chat openen",
+  "Get the app": "Download de app",
+  "For your computer and phone, and to share": "Voor je computer en telefoon, en om te delen",
+  "Open the file you downloaded, and drag WizCol-Chat to the Applications folder.": "Open het gedownloade bestand en sleep WizCol-Chat naar de map Apps (Programma's).",
+  "Open WizCol-Chat. The first time, macOS says it cannot check the app: click Done.": "Open WizCol-Chat. De eerste keer meldt macOS dat het de app niet kan controleren: klik op Gereed.",
+  "In System Settings, open Privacy & Security, scroll down, and click Open Anyway.": "Open in Systeeminstellingen 'Privacy en beveiliging', scrol omlaag en klik op 'Open toch'.",
+  "Open the file you downloaded.": "Open het gedownloade bestand.",
+  "If Windows shows a blue warning, click More info, and then Run anyway.": "Als Windows een blauwe waarschuwing toont, klik dan op 'Meer informatie' en daarna op 'Toch uitvoeren'.",
+  "Open this page in Chrome, and tap the ⋮ menu.": "Open deze pagina in Chrome en tik op het menu ⋮.",
+  "Choose “Install app” or “Add to Home screen”.": "Kies 'App installeren' of 'Toevoegen aan startscherm'.",
+  "Open this page in Safari.": "Open deze pagina in Safari.",
+  "Send it to someone": "Naar iemand sturen",
+  "Scan with a phone to open this page there.": "Scan met een telefoon om deze pagina daar te openen.",
+  "QR code of this page": "QR-code van deze pagina",
+  "Download": "Downloaden"
 }

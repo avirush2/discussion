@@ -94,6 +94,12 @@
 			subtitle={$t('Discussions that anyone can read')}
 			trailing={chevron}
 		/>
+		<ListRow
+			href="/download"
+			title={$t('Get the app')}
+			subtitle={$t('For your computer and phone, and to share')}
+			trailing={chevron}
+		/>
 	</section>
 
 	<section class="settings__card">

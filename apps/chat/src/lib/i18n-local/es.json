@@ -149,5 +149,19 @@
   "This page only works when the desktop app opens it.": "Esta página solo funciona cuando la abre la aplicación de escritorio.",
   "You are signed in. You can close this page and go back to the app.": "Has iniciado sesión. Puedes cerrar esta página y volver a la aplicación.",
   "Continue with Google to sign in to WizCol-Chat on this computer.": "Continúa con Google para iniciar sesión en WizCol-Chat en este ordenador.",
-  "Open WizCol-Chat": "Abrir WizCol-Chat"
+  "Open WizCol-Chat": "Abrir WizCol-Chat",
+  "Get the app": "Obtener la aplicación",
+  "For your computer and phone, and to share": "Para tu ordenador y tu teléfono, y para compartir",
+  "Open the file you downloaded, and drag WizCol-Chat to the Applications folder.": "Abre el archivo descargado y arrastra WizCol-Chat a la carpeta Aplicaciones.",
+  "Open WizCol-Chat. The first time, macOS says it cannot check the app: click Done.": "Abre WizCol-Chat. La primera vez, macOS dice que no puede comprobar la aplicación: haz clic en Aceptar (Done).",
+  "In System Settings, open Privacy & Security, scroll down, and click Open Anyway.": "En Ajustes del Sistema, abre Privacidad y seguridad, desplázate hacia abajo y haz clic en Abrir igualmente.",
+  "Open the file you downloaded.": "Abre el archivo descargado.",
+  "If Windows shows a blue warning, click More info, and then Run anyway.": "Si Windows muestra un aviso azul, haz clic en Más información y luego en Ejecutar de todas formas.",
+  "Open this page in Chrome, and tap the ⋮ menu.": "Abre esta página en Chrome y toca el menú ⋮.",
+  "Choose “Install app” or “Add to Home screen”.": "Elige «Instalar aplicación» o «Añadir a pantalla de inicio».",
+  "Open this page in Safari.": "Abre esta página en Safari.",
+  "Send it to someone": "Enviar a alguien",
+  "Scan with a phone to open this page there.": "Escanea con un teléfono para abrir esta página en él.",
+  "QR code of this page": "Código QR de esta página",
+  "Download": "Descargar"
 }

@@ -1,0 +1,87 @@
+# Builds and tries the desktop app on a real Mac and a real Windows machine.
+# A tag like `desktop-v0.1.0` also publishes the installers: the site's
+# /download page links to the newest release.
+name: Desktop app
+on:
+  pull_request:
+    paths: ['apps/desktop/**', '.github/workflows/desktop.yml']
+  push:
+    tags: ['desktop-v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { runner: macos-latest, os: mac }
+          - { runner: windows-latest, os: win }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run smoke
+      - run: npm run build:${{ matrix.os }}
+        env:
+          # Pull requests skip signing otherwise, and an Apple chip starts no unsigned app.
+          # The signature is made without a certificate, so no secret is at risk.
+          CSC_FOR_PULL_REQUEST: true
+      - name: Start the app from the Mac installer
+        if: matrix.os == 'mac'
+        run: |
+          hdiutil attach dist/WizCol-Chat-mac.dmg -mountpoint /tmp/dmg -nobrowse -quiet
+          cp -R /tmp/dmg/WizCol-Chat.app /tmp/
+          codesign --verify --deep --strict /tmp/WizCol-Chat.app
+          lipo -archs /tmp/WizCol-Chat.app/Contents/MacOS/WizCol-Chat
+          open /tmp/WizCol-Chat.app
+          sleep 8
+          pgrep -f /tmp/WizCol-Chat.app/Contents/MacOS/WizCol-Chat
+      - name: Install it on Windows, start it, and quit it from the taskbar menu
+        if: matrix.os == 'win'
+        shell: pwsh
+        run: |
+          Start-Process dist/WizCol-Chat-win.exe -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter WizCol-Chat.exe | Select-Object -First 1
+          if (-not $exe) { throw 'not installed' }
+          Start-Process $exe.FullName
+          Start-Sleep 10
+          if (-not (Get-Process WizCol-Chat -ErrorAction SilentlyContinue)) { throw 'does not run' }
+          (Get-Process WizCol-Chat | Where-Object MainWindowHandle -ne 0).CloseMainWindow()
+          Start-Sleep 3
+          if (-not (Get-Process WizCol-Chat -ErrorAction SilentlyContinue)) { throw 'closing the window ended the app' }
+          Start-Process $exe.FullName -ArgumentList '--quit'
+          Start-Sleep 8
+          if (Get-Process WizCol-Chat -ErrorAction SilentlyContinue) { throw 'does not quit' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: |
+            apps/desktop/dist/*.dmg
+            apps/desktop/dist/*.exe
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    if: startsWith(github.ref, 'refs/tags/desktop-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: gh release create "$TAG" WizCol-Chat-mac.dmg WizCol-Chat-win.exe --repo "$REPO" --title "WizCol-Chat for Mac and Windows ${TAG#desktop-v}" --notes "Download and installation steps are at https://freedi-test-chat.web.app/download"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}

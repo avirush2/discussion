@@ -41,6 +41,7 @@ import {
 	roleOnJoin,
 	subscriptionIdOf,
 } from '$lib/groups/model';
+import { goneText } from '$lib/groups/hidden';
 import type { Mention } from '$lib/groups/mentions';
 import type { SessionUser } from './writeActions';
 
@@ -406,7 +407,7 @@ export async function sendGroupMessage(
 }
 
 /** In the group's conversation, or in a branch of it. */
-async function belongsTo(groupId: string, message: Statement): Promise<boolean> {
+export async function belongsTo(groupId: string, message: Statement): Promise<boolean> {
 	return message.parentId === groupId || (await getStatement(message.parentId))?.parentId === groupId;
 }
 
@@ -435,7 +436,7 @@ export async function setReaction(
 	const ref = adminDb.collection(STATEMENTS).doc(messageId);
 	await adminDb.runTransaction(async (tx) => {
 		const fresh = (await tx.get(ref)).data() as Statement | undefined;
-		if (!fresh || fresh.deletedAt) throw error(409, 'This message was deleted');
+		if (!fresh || goneText(fresh)) throw error(409, 'This message is gone');
 		tx.update(ref, new FieldPath('reactions', user.uid), emoji ?? FieldValue.delete());
 	});
 }

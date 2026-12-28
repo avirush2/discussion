@@ -197,7 +197,8 @@ export interface MemberSummary {
 export function toMemberSummary(sub: StatementSubscription): MemberSummary {
 	return {
 		uid: sub.userId,
-		displayName: sub.user?.displayName ?? 'Member',
+		// A space after the name could never be typed in a tag at the end of a message.
+		displayName: sub.user?.displayName?.trim() || 'Member',
 		photoURL: sub.user?.photoURL ?? null,
 		role: sub.role,
 		lastRead: sub.lastReadTimestamp ?? sub.createdAt ?? 0,

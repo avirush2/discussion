@@ -60,7 +60,7 @@
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
-			background: hsl(var(--avatar-hue), 55%, 45%);
+			background: hsl(var(--avatar-hue), 55%, var(--avatar-lightness));
 			color: #fff;
 			font-size: calc(var(--avatar-size) * 0.45);
 			font-weight: 600;

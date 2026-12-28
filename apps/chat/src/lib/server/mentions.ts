@@ -6,7 +6,7 @@
 import { Collections, NotificationFrequency, NotificationTriggerType, SourceApp } from '@freedi/shared-types';
 import type { NotificationSettings, NotificationType, Statement, StatementSubscription } from '@freedi/shared-types';
 import { mentionNoticeId, mentionedIn, type Mention } from '$lib/groups/mentions';
-import { branchPath, isActiveRole, subscriptionIdOf, toMemberSummary } from '$lib/groups/model';
+import { branchPath, isActiveRole, subscriptionIdOf, toMemberSummary, unreadCount } from '$lib/groups/model';
 import { adminDb } from './firebaseAdmin';
 import { pushBody, pushTo, settingsOf } from './groupPush';
 import { mentionReaches, pushAllowed } from './pushAllowed';
@@ -77,6 +77,11 @@ async function pushedAnyway(message: Statement, { members, settings }: MentionAu
 	);
 }
 
+/** Whether this person's unread count of the group still includes the message. */
+function isUnread(message: Statement, group: Statement, sub: StatementSubscription): boolean {
+	return unreadCount(group, sub) > 0 && (sub.lastReadTimestamp ?? 0) < message.createdAt;
+}
+
 /** `edited`: the tag was added to an old message, which nobody else sends a push for. */
 export async function tellMentioned(
 	message: Statement,
@@ -89,9 +94,12 @@ export async function tellMentioned(
 	const targetPath = branch ? branchPath(group.statementId, branch.statementId) : `/g/${group.statementId}`;
 
 	const batch = adminDb.batch();
-	for (const { userId } of members) {
+	for (const sub of members) {
+		const { userId } = sub;
 		if (settings.get(userId)?.defaultChannels?.inApp === false) continue;
-		const notificationId = mentionNoticeId(userId, message.statementId);
+		// The bell counts a late one by itself; any other is counted with its group.
+		const late = edited && !branch && !isUnread(message, group, sub);
+		const notificationId = mentionNoticeId(userId, message.statementId, late);
 		const notice: NotificationType = {
 			userId,
 			parentId: message.parentId,
@@ -112,6 +120,8 @@ export async function tellMentioned(
 			targetPath,
 		};
 		batch.set(adminDb.collection(Collections.inAppNotifications).doc(notificationId), notice);
+		// Tagged once before, and the tag was taken out in between: one notice is enough.
+		if (edited) batch.delete(adminDb.collection(Collections.inAppNotifications).doc(mentionNoticeId(userId, message.statementId, !late)));
 	}
 	await batch.commit();
 

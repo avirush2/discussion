@@ -199,3 +199,16 @@ A reply can go into a branch of its message, so a side talk does not fill the gr
 - **Data:** the person's subscription to the group. All = `notificationFrequency: instant`; the other two = `none`, and the new optional field `notifyOnMentions` tells them apart. Freedi's functions send nothing for `none`, so they needed no change; the chat sends the tags (§15).
 - The unread count, the badge and the order of the chat list are the same in all three.
 - Above it: the account's pause, its push switch and quiet hours. Beside it: a reply branch keeps the choice made with its own bell.
+
+## 17. Hiding a message (2026-12-28)
+
+Stage 1 of the moderation tools, see the [PRD](../prd/14-moderation-tools.md) (in Hebrew). Reports and suspensions are not built yet.
+
+- **Who:** a group's admin hides messages of members; a community's admin also those of admins, in every group of the community. Nobody hides or brings back their own message. A member who sends the request by hand is refused.
+- **How:** "Hide" next to a message (or in the reaction bar on touch), with a reason. Everyone sees "This message was hidden by an admin" in its place; its reply branch stays open. Admins see "Bring back" there, which first shows them the text, the reason and who hid it.
+- **The text leaves the message.** Whoever may read a group reads its messages straight from the database, so a mark alone would hide nothing. The text moves to `chatHidden/{messageId}`, which only the server reads and writes, and the message gets `hiddenAt` (this app's own field). Quotes, the group's `lastSubStatements` entry and in-app notices are emptied, as in a delete (§12).
+- **Bringing back** uses the server's copy only, because a writer may change their own message document. The quotes come back; the chat list shows the message again only after the next one arrives.
+- **The writer** gets a notice in the bell with the reason, without the admin's name.
+- **After 30 days** the text cannot come back. It is erased the next time anybody hides a message; a TTL policy on `chatHidden.expiresAt` would do it on time.
+- `chatModerationLog` keeps who hid or restored what, when and why, without the text. No screen shows it yet.
+- **Known gap:** Freedi's functions copy the later lines of a message into paragraph statements (`splitStatementIntoParagraphs`). Hiding and deleting do not reach those copies.

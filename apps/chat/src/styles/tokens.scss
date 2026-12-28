@@ -1,78 +1,87 @@
 // Design tokens for the dialectical chat app.
-// Look & feel modeled on Facebook's comment threads: flat cards, gray rounded
-// bubbles, FB-blue accent, system font stack. Dark is the default (FB dark
-// mode palette); OS light preference maps to the FB light palette.
+// "Garden" look: warm cream paper with a faint grain, sage and olive greens,
+// and soft watercolour accents (sky, blossom, sun, lilac). Light is the
+// default; dark is a deep forest green, never pure black.
+//
+// Fills that carry --text-inverse (--accent-dark, --accent-gradient,
+// --chat-unread, --amber-dark) stay deep in light and dark, so the text on them
+// stays readable. In dark high contrast both flip: bright fills, black text.
+
+// A faint paper grain, laid over the page colour.
+$paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .24 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+$paper-grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .91 0 0 0 0 .85 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
 
 :root {
-	// Surfaces (FB dark mode)
-	--bg-color: #18191a;
-	--bg-gradient: none;
-	--bg-page: #18191a;
-	--bg-card: #242526;
-	--bg-muted: #3a3b3c;
+	color-scheme: light;
 
-	// "Glass" — kept as the card surface tokens; flat in the FB look.
-	--glass-bg: #242526;
-	--glass-border: rgba(255, 255, 255, 0.05);
-	--glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+	// Surfaces: cream paper and sand
+	--bg-color: #f7f2e7;
+	--bg-gradient: #{$paper-grain};
+	--bg-page: #f7f2e7;
+	--bg-card: #fcfaf4;
+	--bg-muted: #eee6d4;
+
+	// Card surface tokens
+	--glass-bg: #fcfaf4;
+	--glass-border: rgba(122, 90, 68, 0.12);
+	--glass-shadow: 0 1px 3px rgba(80, 60, 30, 0.08);
 	--glass-blur: 0px;
 
 	// Borders
-	--border: rgba(255, 255, 255, 0.1);
-	--border-strong: rgba(255, 255, 255, 0.2);
+	--border: #e0d7c3;
+	--border-strong: #cfc3a8;
 
 	// Text
-	--text-body: #e4e6eb;
-	--text-primary: #e4e6eb;
-	--text-muted: #b0b3b8;
-	--text-secondary: #b0b3b8;
-	--text-inverse: #ffffff;
+	--text-body: #2a3226;
+	--text-primary: #2a3226;
+	--text-muted: #5c6553;
+	--text-secondary: #5c6553;
+	--text-inverse: #fffdf7;
 
-	// Brand / accent (FB blue; links lighten in dark mode)
-	--accent: #4599ff;
-	--accent-dark: #2374e1;
-	--accent-2: #4599ff;
-	--accent-gradient: linear-gradient(135deg, #2374e1 0%, #2374e1 100%);
+	// Brand / accent: moss green
+	--accent: #4f6e3f;
+	--accent-dark: #3f5c48;
+	--accent-2: #3f5c48;
+	--accent-gradient: linear-gradient(135deg, #4f6e3f 0%, #3f5c48 100%);
 
-	// Chat bubbles (FB comment gray)
-	--bubble-me: #263951;
-	--bubble-other: #3a3b3c;
-	--system-msg: #3a3b3c;
-	--thread-line: #3e4042;
-	--eval-bg: #3a3b3c;
-	--eval-btn: #4e4f50;
+	// Discussion bubbles
+	--bubble-me: #e3ebd8;
+	--bubble-other: #eee6d4;
+	--system-msg: #eee6d4;
+	--thread-line: #d6cbb2;
+	--eval-bg: #eee6d4;
+	--eval-btn: #e0d7c3;
 	--inset: transparent;
 	--header-tint: transparent;
 
-	// Dialectic polarity
-	--strengthen: #4ade80;
-	--strengthen-soft: rgba(34, 197, 94, 0.15);
-	--strengthen-border: rgba(34, 197, 94, 0.55);
-	--critique: #f472b6;
-	--critique-soft: rgba(219, 39, 119, 0.15);
-	--critique-border: rgba(219, 39, 119, 0.55);
+	// Dialectic polarity: sage for strengthen, blossom for critique
+	--strengthen: #4f6e3f;
+	--strengthen-soft: #e6eedc;
+	--strengthen-border: #b4cba5;
+	--critique: #a4405c;
+	--critique-soft: #f9e3e9;
+	--critique-border: #f2b6c5;
 
-	// Statement-type identity (mirrors main app: option = wheat, question = blue,
-	// selected option = green)
-	--option: #f5deb3;
-	--option-soft: rgba(245, 222, 179, 0.12);
-	--option-border: rgba(245, 222, 179, 0.45);
-	--question: #38bdf8;
-	--question-soft: rgba(56, 189, 248, 0.1);
-	--question-border: rgba(56, 189, 248, 0.45);
-	--selected: #57c6b2;
-	--selected-soft: rgba(87, 198, 178, 0.15);
-	--selected-border: rgba(87, 198, 178, 0.5);
+	// Statement-type identity: option = sun, question = sky, selected = turquoise
+	--option: #8c5a14;
+	--option-soft: rgba(244, 214, 129, 0.2);
+	--option-border: rgba(140, 90, 20, 0.35);
+	--question: #2f6f86;
+	--question-soft: rgba(156, 203, 219, 0.2);
+	--question-border: rgba(47, 111, 134, 0.35);
+	--selected: #2d7a70;
+	--selected-soft: rgba(138, 203, 192, 0.22);
+	--selected-border: rgba(45, 122, 112, 0.4);
 
-	// Amber (AI revision)
-	--amber: #f59e0b;
-	--amber-dark: #d97706;
-	--amber-soft: rgba(245, 158, 11, 0.12);
+	// Sun (AI revision)
+	--amber: #b07a12;
+	--amber-dark: #8a6310;
+	--amber-soft: rgba(244, 214, 129, 0.22);
 
 	// Corroboration bar
-	--c-low: #f472b6;
-	--c-mid: #f59e0b;
-	--c-high: #4ade80;
+	--c-low: #a4405c;
+	--c-mid: #8a6310;
+	--c-high: #4f6e3f;
 
 	// Spacing (8-pt grid)
 	--space-xs: 4px;
@@ -81,124 +90,270 @@
 	--space-lg: 24px;
 	--space-xl: 32px;
 
-	// Radii
-	--radius-sm: 8px;
+	// Radii: soft, rounded corners
+	--radius-sm: 10px;
 	--radius-md: 16px;
 	--radius-lg: 24px;
 	--radius-pill: 9999px;
 
 	--shadow-card: var(--glass-shadow);
 	--max-width: 880px;
-	// FB system font stack.
-	--font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
-		sans-serif;
+
+	// Fonts: Assistant for reading, Bellefair for titles, Rubik for labels.
+	// All three include Hebrew.
+	--font: 'Assistant', system-ui, 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+	--font-display: 'Bellefair', 'Frank Ruhl Libre', 'David', Georgia, serif;
+	--font-label: 'Rubik', 'Assistant', system-ui, sans-serif;
 	--ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
 
-	// Messenger (chats & groups): WhatsApp-like layout in the app's own colours
-	--chat-wallpaper: #101214;
-	--chat-wallpaper-dot: rgba(255, 255, 255, 0.035);
-	--chat-bar: #202224;
-	--chat-row-hover: rgba(255, 255, 255, 0.04);
-	--chat-row-active: rgba(255, 255, 255, 0.09);
-	--chat-divider: rgba(255, 255, 255, 0.07);
-	--chat-chip: #24272b;
-	--chat-unread: #2374e1;
-	--tick-read: #53bdeb;
-	--tick-sent: rgba(255, 255, 255, 0.55);
-	--msg-me: #1e3a5f;
-	--msg-link: #7ab8ff;
-	--msg-other: #24272b;
+	// Chats & groups
+	--chat-wallpaper: #f3ecdd;
+	--chat-wallpaper-dot: rgba(122, 90, 68, 0.05);
+	--chat-bar: #fcfaf4;
+	--chat-row-hover: rgba(79, 110, 63, 0.06);
+	--chat-row-active: rgba(79, 110, 63, 0.12);
+	--chat-divider: #e7decb;
+	--chat-chip: #fcfaf4;
+	--chat-unread: #4f6e3f;
+	--tick-read: #2f6f86;
+	--tick-sent: rgba(42, 50, 38, 0.4);
+	--msg-me: #e3ebd8;
+	--msg-link: #2f6f86;
+	--msg-other: #fcfaf4;
+	--bubble-shadow: 0 1px 1px rgba(80, 60, 30, 0.08);
+	--sender-0: #4f6e3f;
+	--sender-1: #8a6310;
+	--sender-2: #a4405c;
+	--sender-3: #2f6f86;
+	--sender-4: #6a55a0;
+	--sender-5: #a3542a;
+	--sender-6: #2d7a70;
+	--sender-7: #6f7a2e;
+
+	--avatar-lightness: 45%;
+}
+
+// Dark theme: a deep forest. Chosen on the settings screen
+// (`data-theme="dark"`); without a choice the app opens light.
+:root[data-theme='dark'] {
+	color-scheme: dark;
+
+	--bg-color: #171c18;
+	--bg-gradient: #{$paper-grain-dark};
+	--bg-page: #171c18;
+	--bg-card: #212922;
+	--bg-muted: #2a332b;
+	--glass-bg: #212922;
+	--glass-border: rgba(238, 232, 218, 0.07);
+	--glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+	--border: #39433a;
+	--border-strong: #4a564b;
+	--text-body: #eee8da;
+	--text-primary: #eee8da;
+	--text-muted: #b5b9a8;
+	--text-secondary: #b5b9a8;
+	--text-inverse: #fffdf7;
+	--accent: #a9c792;
+	--accent-dark: #4f6e3f;
+	--accent-2: #c3dab0;
+	--accent-gradient: linear-gradient(135deg, #4f6e3f 0%, #3f5c48 100%);
+	--bubble-me: #2c3f31;
+	--bubble-other: #2a332b;
+	--system-msg: #2a332b;
+	--thread-line: #39433a;
+	--eval-bg: #2a332b;
+	--eval-btn: #39433a;
+	--strengthen: #b4cfa2;
+	--strengthen-soft: rgba(180, 207, 162, 0.14);
+	--strengthen-border: rgba(180, 207, 162, 0.45);
+	--critique: #d46a86;
+	--critique-soft: rgba(242, 181, 197, 0.12);
+	--critique-border: rgba(242, 181, 197, 0.45);
+	--option: #f0d481;
+	--option-soft: rgba(240, 212, 129, 0.12);
+	--option-border: rgba(240, 212, 129, 0.4);
+	--question: #9acfe0;
+	--question-soft: rgba(154, 207, 224, 0.12);
+	--question-border: rgba(154, 207, 224, 0.4);
+	--selected: #8fd3c8;
+	--selected-soft: rgba(143, 211, 200, 0.14);
+	--selected-border: rgba(143, 211, 200, 0.45);
+	--amber: #ebc66a;
+	--amber-dark: #8a6310;
+	--amber-soft: rgba(235, 198, 106, 0.12);
+	--c-low: #e896ab;
+	--c-mid: #ebc66a;
+	--c-high: #b4cfa2;
+
+	--chat-wallpaper: #141915;
+	--chat-wallpaper-dot: rgba(238, 232, 218, 0.03);
+	--chat-bar: #1f2620;
+	--chat-row-hover: rgba(238, 232, 218, 0.04);
+	--chat-row-active: rgba(238, 232, 218, 0.08);
+	--chat-divider: rgba(238, 232, 218, 0.07);
+	--chat-chip: #212922;
+	--chat-unread: #4f6e3f;
+	--tick-read: #9acfe0;
+	--tick-sent: rgba(238, 232, 218, 0.5);
+	--msg-me: #2c3f31;
+	--msg-link: #9acfe0;
+	--msg-other: #212922;
 	--bubble-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.3);
-	--sender-0: #f59e0b;
-	--sender-1: #34d399;
-	--sender-2: #60a5fa;
-	--sender-3: #f472b6;
-	--sender-4: #a78bfa;
-	--sender-5: #fb7185;
-	--sender-6: #2dd4bf;
-	--sender-7: #fbbf24;
+	--sender-0: #b4cfa2;
+	--sender-1: #f0d481;
+	--sender-2: #f2b5c5;
+	--sender-3: #9acfe0;
+	--sender-4: #cdbdeb;
+	--sender-5: #f4c3a0;
+	--sender-6: #8fd3c8;
+	--sender-7: #c2cc7e;
 }
 
-// Light theme: applied automatically when the OS prefers light AND the user
-// hasn't picked a theme, OR explicitly via the header's ☀️/🌙 toggle
-// (`data-theme="light"`). `data-theme="dark"` forces dark (the :root default).
-@mixin light-theme {
-	--bg-color: #f0f2f5;
+// High contrast (`data-contrast="high"`), chosen on the settings screen: plain
+// black and white, solid lines in place of shadows, and at least 7:1 for text.
+// The contrast is checked in `src/lib/__tests__/contrast.test.ts`.
+:root[data-contrast='high'] {
 	--bg-gradient: none;
-	--bg-page: #f0f2f5;
+	--bg-color: #ffffff;
+	--bg-page: #ffffff;
 	--bg-card: #ffffff;
-	--bg-muted: #f0f2f5;
 	--glass-bg: #ffffff;
-	--glass-border: rgba(0, 0, 0, 0.06);
-	--glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-	--border: rgba(0, 0, 0, 0.1);
-	--border-strong: rgba(0, 0, 0, 0.2);
-	--text-body: #050505;
-	--text-primary: #050505;
-	--text-muted: #65676b;
-	--text-secondary: #65676b;
-	--accent: #0866ff;
-	--accent-dark: #0653cc;
-	--accent-2: #0866ff;
-	--accent-gradient: linear-gradient(135deg, #0866ff 0%, #0866ff 100%);
-	--bubble-me: #e7f3ff;
-	--bubble-other: #f0f2f5;
-	--system-msg: #f0f2f5;
-	--thread-line: #ced0d4;
-	--eval-bg: #f0f2f5;
-	--eval-btn: #e4e6e9;
-	--inset: transparent;
-	--header-tint: transparent;
-	--strengthen: #166534;
-	--strengthen-soft: #dcfce7;
-	--strengthen-border: #86efac;
-	--critique: #9d174d;
-	--critique-soft: #fce7f3;
-	--critique-border: #f9a8d4;
-	--option: #a8824a;
-	--option-soft: rgba(168, 130, 74, 0.1);
-	--option-border: rgba(168, 130, 74, 0.4);
-	--question: #0284c7;
-	--question-soft: rgba(2, 132, 199, 0.08);
-	--question-border: rgba(2, 132, 199, 0.4);
-	--selected: #2f9e8c;
-	--selected-soft: rgba(47, 158, 140, 0.12);
-	--selected-border: rgba(47, 158, 140, 0.45);
-	--c-low: #db2777;
-	--c-mid: #d97706;
-	--c-high: #16a34a;
+	--bg-muted: #f0f0f0;
+	--glass-border: #000000;
+	--glass-shadow: none;
+	--border: #000000;
+	--border-strong: #000000;
+	--text-body: #000000;
+	--text-primary: #000000;
+	--text-muted: #262626;
+	--text-secondary: #262626;
+	--text-inverse: #ffffff;
+	--accent: #1f4a12;
+	--accent-dark: #1f4a12;
+	--accent-2: #143309;
+	--accent-gradient: linear-gradient(#1f4a12, #1f4a12);
+	--bubble-me: #e2f0d6;
+	--bubble-other: #f0f0f0;
+	--system-msg: #f0f0f0;
+	--eval-bg: #f0f0f0;
+	--eval-btn: #f0f0f0;
+	--thread-line: #000000;
+	--strengthen: #1f4a12;
+	--strengthen-soft: #e6f2dc;
+	--strengthen-border: #1f4a12;
+	--critique: #8a0f33;
+	--critique-soft: #fde6ec;
+	--critique-border: #8a0f33;
+	--option: #5c3a00;
+	--option-soft: #fdf2d0;
+	--option-border: #5c3a00;
+	--question: #0b4458;
+	--question-soft: #e0f1f7;
+	--question-border: #0b4458;
+	--selected: #0a4a42;
+	--selected-soft: #dcf3ef;
+	--selected-border: #0a4a42;
+	--amber: #5c3a00;
+	--amber-dark: #5c3a00;
+	--amber-soft: #fdf2d0;
+	--c-low: #8a0f33;
+	--c-mid: #5c3a00;
+	--c-high: #1f4a12;
 
-	--chat-wallpaper: #eae6df;
-	--chat-wallpaper-dot: rgba(0, 0, 0, 0.035);
+	--chat-wallpaper: #ffffff;
+	--chat-wallpaper-dot: transparent;
 	--chat-bar: #ffffff;
-	--chat-row-hover: rgba(0, 0, 0, 0.035);
-	--chat-row-active: rgba(0, 0, 0, 0.08);
-	--chat-divider: rgba(0, 0, 0, 0.08);
 	--chat-chip: #ffffff;
-	--chat-unread: #0866ff;
-	--tick-read: #0b93f6;
-	--tick-sent: rgba(0, 0, 0, 0.4);
-	--msg-me: #d9eaff;
-	--msg-link: #0a56c9;
 	--msg-other: #ffffff;
-	--bubble-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13);
-	--sender-0: #b45309;
-	--sender-1: #047857;
-	--sender-2: #1d4ed8;
-	--sender-3: #be185d;
-	--sender-4: #6d28d9;
-	--sender-5: #be123c;
-	--sender-6: #0f766e;
-	--sender-7: #a16207;
+	--chat-row-hover: #f0f0f0;
+	--chat-row-active: #e2f0d6;
+	--chat-divider: #000000;
+	--chat-unread: #1f4a12;
+	--tick-read: #0b4458;
+	--msg-link: #0b4458;
+	--tick-sent: #262626;
+	--msg-me: #e2f0d6;
+	--bubble-shadow: inset 0 0 0 1px #000000;
+	--sender-0: #1f4a12;
+	--sender-1: #5c3a00;
+	--sender-2: #8a0f33;
+	--sender-3: #0b4458;
+	--sender-4: #432a80;
+	--sender-5: #7a2e08;
+	--sender-6: #0a4a42;
+	--sender-7: #3f470c;
+	--avatar-lightness: 25%;
 }
 
-:root[data-theme='light'] {
-	@include light-theme;
-}
+:root[data-contrast='high'][data-theme='dark'] {
+	--bg-gradient: none;
+	--bg-color: #000000;
+	--bg-page: #000000;
+	--bg-card: #000000;
+	--glass-bg: #000000;
+	--bg-muted: #1c1c1c;
+	--glass-border: #ffffff;
+	--glass-shadow: none;
+	--border: #ffffff;
+	--border-strong: #ffffff;
+	--text-body: #ffffff;
+	--text-primary: #ffffff;
+	--text-muted: #e6e6e6;
+	--text-secondary: #e6e6e6;
+	--text-inverse: #000000;
+	--accent: #c4eda6;
+	--accent-dark: #c4eda6;
+	--accent-2: #dcf7c8;
+	--accent-gradient: linear-gradient(#c4eda6, #c4eda6);
+	--bubble-me: #14300f;
+	--bubble-other: #1c1c1c;
+	--system-msg: #1c1c1c;
+	--eval-bg: #1c1c1c;
+	--eval-btn: #1c1c1c;
+	--thread-line: #ffffff;
+	--strengthen: #c4eda6;
+	--strengthen-soft: #14300f;
+	--strengthen-border: #c4eda6;
+	--critique: #ffb3c6;
+	--critique-soft: #3d0a1a;
+	--critique-border: #ffb3c6;
+	--option: #ffe08a;
+	--option-soft: #332600;
+	--option-border: #ffe08a;
+	--question: #a8e4f7;
+	--question-soft: #062b38;
+	--question-border: #a8e4f7;
+	--selected: #a0ebdf;
+	--selected-soft: #06302a;
+	--selected-border: #a0ebdf;
+	--amber: #ffe08a;
+	--amber-dark: #ffe08a;
+	--amber-soft: #332600;
+	--c-low: #ffb3c6;
+	--c-mid: #ffe08a;
+	--c-high: #c4eda6;
 
-@media (prefers-color-scheme: light) {
-	:root:not([data-theme]) {
-		@include light-theme;
-	}
+	--chat-wallpaper: #000000;
+	--chat-wallpaper-dot: transparent;
+	--chat-bar: #000000;
+	--chat-chip: #000000;
+	--msg-other: #000000;
+	--chat-row-hover: #1c1c1c;
+	--chat-row-active: #14300f;
+	--chat-divider: #ffffff;
+	--chat-unread: #c4eda6;
+	--tick-read: #a8e4f7;
+	--msg-link: #a8e4f7;
+	--tick-sent: #e6e6e6;
+	--msg-me: #14300f;
+	--bubble-shadow: inset 0 0 0 1px #ffffff;
+	--sender-0: #c4eda6;
+	--sender-1: #ffe08a;
+	--sender-2: #ffb3c6;
+	--sender-3: #a8e4f7;
+	--sender-4: #dccdff;
+	--sender-5: #ffcba8;
+	--sender-6: #a0ebdf;
+	--sender-7: #dbe690;
+	--avatar-lightness: 25%;
 }
-

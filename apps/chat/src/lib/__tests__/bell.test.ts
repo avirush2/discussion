@@ -37,6 +37,14 @@ describe('the number on the bell', () => {
 		expect(get(bellCount)).toBe(1);
 	});
 
+	it('counts a tag that an edit added to a message I had read', () => {
+		setNotifications([notice('me_m1_edit_mention', 'group', { statementId: 'm1' })]);
+		expect(get(bellNotices)).toHaveLength(1);
+		expect(get(bellCount)).toBe(1);
+		markReadLocally(['me_m1_edit_mention']);
+		expect(get(bellCount)).toBe(0);
+	});
+
 	it('shows a reply that tags me once, although it has two notices', () => {
 		setNotifications([notice('me_r1_mention', 'branch', { statementId: 'r1' }), notice('me_r1', 'branch', { statementId: 'r1' })]);
 		expect(get(bellNotices)).toHaveLength(1);

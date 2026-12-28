@@ -7,6 +7,7 @@
  * get the number inside the app.
  */
 import { writable } from 'svelte/store';
+import { desktop } from './desktop';
 import { sessionLost } from './session';
 
 export const unreadTotal = writable(0);
@@ -46,6 +47,8 @@ function unreadUrl(): string {
 async function show(unread: number, groups: UnreadGroup[] = []): Promise<void> {
 	unreadTotal.set(unread);
 	unreadGroups.set(groups);
+	const app = desktop();
+	if (app) return app.setUnread(unread);
 	if (!isBadgeSupported()) return;
 	await (unread > 0 ? navigator.setAppBadge(unread) : navigator.clearAppBadge());
 }

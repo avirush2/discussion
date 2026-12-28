@@ -40,6 +40,8 @@ const STATEMENTS = Collections.statements;
 const SUBSCRIPTIONS = Collections.statementsSubscribe;
 const MESSAGE_PAGE = 100;
 
+const MAX_PUSH_TITLE = 80;
+
 export interface ChatRow {
 	group: Statement;
 	communityName: string | null;
@@ -382,6 +384,8 @@ export interface BranchLoad {
 	/** My votes on the message and its replies. */
 	myVotes: Votes;
 	members: MemberSummary[];
+	role: Role | null;
+	communityRole: Role | null;
 	canPost: boolean;
 	canReact: boolean;
 	isAnnouncements: boolean;
@@ -391,12 +395,12 @@ export interface BranchLoad {
 export async function loadBranch(messageId: string, uid: string): Promise<BranchLoad> {
 	const root = await getStatement(messageId);
 	if (!root || !isMessage(root)) throw error(404, 'Message not found');
-	const { group, canRead: readable, canPost, canReact, isAnnouncements } = await openGroup(root.parentId, uid);
+	const { group, role, communityRole, canRead: readable, canPost, canReact, isAnnouncements } = await openGroup(root.parentId, uid);
 	if (!readable) throw error(403, 'Not allowed');
 	const [replies, { active }] = await Promise.all([messagesUnder(messageId), membersOf(group.statementId)]);
 	const myVotes = await votesOf(uid, [root, ...replies]);
 
-	return { group, root, replies, myVotes, members: sortMembers(active, uid), canPost, canReact, isAnnouncements };
+	return { group, root, replies, myVotes, members: sortMembers(active, uid), role, communityRole, canPost, canReact, isAnnouncements };
 }
 
 /**
@@ -416,6 +420,23 @@ export async function groupScreenOf(id: string): Promise<string | null> {
 	const above = await getStatement(parent.parentId);
 
 	return above && isGroup(above) ? branchPath(above.statementId, parent.statementId) : null;
+}
+
+/**
+ * What a phone notification is about: the group that got a message, or the
+ * message that got a reply. Null for anything else. Only for who may read it.
+ */
+export async function pushPlaceOf(parentId: string, uid: string): Promise<{ title: string; url: string } | null> {
+	const parent = await getStatement(parentId);
+	if (!parent || !(isGroup(parent) || isMessage(parent))) return null;
+	const groupId = isGroup(parent) ? parentId : parent.parentId;
+	const { canRead: readable } = await openGroup(groupId, uid);
+	if (!readable) throw error(403, 'Not allowed');
+
+	return {
+		title: parent.statement.slice(0, MAX_PUSH_TITLE),
+		url: isGroup(parent) ? `/g/${parentId}` : branchPath(groupId, parentId),
+	};
 }
 
 export { announcementsIdOf };

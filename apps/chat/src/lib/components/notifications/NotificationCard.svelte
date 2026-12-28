@@ -6,17 +6,20 @@
 <script lang="ts">
 	import { t, tp } from '$lib/i18n';
 	import { noticeLink } from '$lib/noticeLink';
+	import { noticeInWords } from '$lib/groups/hidden';
 	import { isMentionNotice } from '$lib/groups/mentions';
 	import { StatementType, type NotificationType } from '@freedi/shared-types';
 
-	let { notification, onNavigate }: {
+	let { notification: stored, onNavigate }: {
 		notification: NotificationType;
 		onNavigate: (n: NotificationType) => void;
 	} = $props();
 
+	const notification = $derived(noticeInWords(stored, $t));
+	const isHiddenNotice = $derived(notification !== stored);
 	const link = $derived(noticeLink(notification));
 
-	const initial = $derived((notification.creatorName ?? '?').trim().charAt(0).toUpperCase() || '?');
+	const initial = $derived((stored.creatorName ?? '?').trim().charAt(0).toUpperCase() || '?');
 
 	// A contribution-oriented label for what happened, by statement type.
 	const actionLabel = $derived.by(() => {
@@ -59,7 +62,7 @@
 	rel={link?.external ? 'noopener noreferrer' : undefined}
 	type={link ? undefined : 'button'}
 	role={link ? 'link' : 'button'}
-	onclick={() => onNavigate(notification)}
+	onclick={() => onNavigate(stored)}
 >
 	{#if !notification.read}
 		<span class="ncard__dot" aria-hidden="true"></span>
@@ -75,8 +78,8 @@
 
 	<span class="ncard__body">
 		<span class="ncard__head">
-			<span class="ncard__name">{notification.creatorName}</span>
-			<span class="ncard__action">{actionLabel}</span>
+			<span class="ncard__name">{stored.creatorName}</span>
+			{#if !isHiddenNotice}<span class="ncard__action">{actionLabel}</span>{/if}
 			<span class="ncard__time">· {relativeTime(notification.createdAt)}</span>
 		</span>
 		{#if notification.parentStatement}
@@ -129,7 +132,7 @@
 			height: 32px;
 			border-radius: var(--radius-pill);
 			background: var(--accent-gradient);
-			color: #fff;
+			color: var(--text-inverse);
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;

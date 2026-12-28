@@ -2,7 +2,15 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import type { PageData } from './$types';
 	import { LANGS, LANGUAGE_NAMES, lang, setLanguage, t } from '$lib/i18n';
-	import { setTheme, theme } from '$lib/theme';
+	import {
+		highContrast,
+		nextTextSize,
+		setHighContrast,
+		setTextSize,
+		setTheme,
+		textSize,
+		theme,
+	} from '$lib/theme';
 	import { signOutEverywhere } from '$lib/firebaseClient';
 	import Avatar from '$lib/components/Avatar.svelte';
 	import AppBar from '$lib/components/messenger/AppBar.svelte';
@@ -24,6 +32,11 @@
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ lang: next }),
 		}).catch(() => {});
+	}
+
+	function stepTextSize(step: 1 | -1) {
+		const next = nextTextSize($textSize, step);
+		if (next) setTextSize(next);
 	}
 
 	async function signOut() {
@@ -76,6 +89,42 @@
 				{/each}
 			</select>
 		</label>
+	</section>
+
+	<section class="settings__card" aria-labelledby="accessibility-title">
+		<h2 class="settings__heading" id="accessibility-title">{$t('Accessibility')}</h2>
+		<div class="settings__control settings__control--plain">
+			<span id="text-size-label">{$t('Text size')}</span>
+			<div class="stepper" role="group" aria-labelledby="text-size-label">
+				<!-- aria-disabled, not disabled: the button keeps the focus at the end of the range. -->
+				<button
+					type="button"
+					aria-label={$t('Smaller text')}
+					aria-disabled={!nextTextSize($textSize, -1)}
+					onclick={() => stepTextSize(-1)}
+				>
+					A−
+				</button>
+				<output dir="ltr">{$textSize}%</output>
+				<button
+					type="button"
+					aria-label={$t('Larger text')}
+					aria-disabled={!nextTextSize($textSize, 1)}
+					onclick={() => stepTextSize(1)}
+				>
+					A+
+				</button>
+			</div>
+		</div>
+		<label class="settings__control">
+			<span>{$t('High contrast')}</span>
+			<input
+				type="checkbox"
+				role="switch"
+				checked={$highContrast}
+				onchange={(e) => setHighContrast(e.currentTarget.checked)}
+			/>
+		</label>
 		<label class="settings__control">
 			<span>{$t('Dark mode')}</span>
 			<input
@@ -92,6 +141,12 @@
 			href="/questions"
 			title={$t('Public questions')}
 			subtitle={$t('Discussions that anyone can read')}
+			trailing={chevron}
+		/>
+		<ListRow
+			href="/download"
+			title={$t('Get the app')}
+			subtitle={$t('For your computer and phone, and to share')}
 			trailing={chevron}
 		/>
 	</section>
@@ -117,6 +172,14 @@
 	.settings__card {
 		background: var(--chat-bar);
 	}
+	.settings__heading {
+		margin: 0;
+		padding: var(--space-md) var(--space-md) 0;
+		font-family: var(--font-label);
+		font-size: 0.85rem;
+		font-weight: 500;
+		color: var(--text-muted);
+	}
 	.settings__control {
 		display: flex;
 		align-items: center;
@@ -128,6 +191,10 @@
 		font-weight: 600;
 		color: var(--text-primary);
 		cursor: pointer;
+
+		&--plain {
+			cursor: default;
+		}
 
 		select {
 			font: inherit;
@@ -142,6 +209,36 @@
 			width: 40px;
 			height: 22px;
 			accent-color: var(--chat-unread);
+		}
+	}
+	.stepper {
+		display: flex;
+		align-items: center;
+		gap: var(--space-xs);
+
+		button {
+			min-width: 44px;
+			min-height: 44px;
+			border: 1px solid var(--border-strong);
+			border-radius: var(--radius-sm);
+			background: var(--bg-muted);
+			color: var(--text-body);
+			font: inherit;
+			cursor: pointer;
+
+			&[aria-disabled='true'] {
+				opacity: 0.5;
+				cursor: default;
+			}
+			&:focus-visible {
+				outline: 2px solid var(--chat-unread);
+				outline-offset: 2px;
+			}
+		}
+		output {
+			min-width: 3.5rem;
+			text-align: center;
+			font-weight: 400;
 		}
 	}
 </style>

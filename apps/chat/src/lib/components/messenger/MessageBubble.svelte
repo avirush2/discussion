@@ -3,6 +3,7 @@
 	import { isRTL, lang, t, tp } from '$lib/i18n';
 	import { dirFor, textDirection } from '$lib/chat/direction';
 	import { clockTime } from '$lib/groups/dates';
+	import { goneText, isHidden } from '$lib/groups/hidden';
 	import { summarize, type Reactions } from '$lib/groups/reactions';
 	import { senderColour, type Ticks } from '$lib/groups/conversation';
 	import Avatar from '$lib/components/Avatar.svelte';
@@ -16,13 +17,14 @@
 		firstInRun,
 		ticks,
 		showSender,
-		quotedSenderId,
+		quoted,
 		reactions = {},
 		onReact,
 		onShowReactions,
 		onReply,
 		onEdit,
 		onDelete,
+		onModerate,
 		onQuoteClick,
 		branchHref,
 	}: {
@@ -32,8 +34,8 @@
 		ticks?: Ticks;
 		/** Group chats show the sender's name and avatar on others' messages. */
 		showSender: boolean;
-		/** Author of the quoted message, when it is still on screen (for its colour). */
-		quotedSenderId?: string;
+		/** The quoted message, when it is still on screen: for its colour, and why it is gone. */
+		quoted?: Statement;
 		reactions?: Reactions;
 		/** Opens the reaction bar over the bubble. Missing when I may not react. */
 		onReact?: (message: Statement, bubble: DOMRect) => void;
@@ -43,6 +45,8 @@
 		onEdit?: (message: Statement) => void;
 		/** Asks to delete my own message. Missing on other people's. */
 		onDelete?: (message: Statement) => void;
+		/** Asks to hide this message, or to bring it back. Missing when I may not. */
+		onModerate?: (message: Statement) => void;
 		onQuoteClick?: (statementId: string) => void;
 		/** Opens the replies to this message. Missing when I may not reply there. */
 		branchHref?: string;
@@ -64,8 +68,9 @@
 
 	const time = $derived(clockTime(message.createdAt, $lang));
 	const edited = $derived(Boolean(message.editedAt));
-	// Deleted: the bubble stays in place, but nothing can be done with it.
-	const gone = $derived(Boolean(message.deletedAt));
+	// Deleted or hidden: the bubble stays in place, but nothing can be done with it.
+	const goneKey = $derived(goneText(message));
+	const gone = $derived(goneKey !== null);
 	// `dir="auto"` text that runs against the page puts its last line's free end on
 	// the other side, so the time gets a line of its own instead of a reserved gap.
 	const against = $derived.by(() => {
@@ -74,7 +79,7 @@
 		return direction !== null && (direction === 'rtl') !== isRTL($lang);
 	});
 	const colour = $derived(senderColour(message.creatorId));
-	const replyColour = $derived(senderColour(quotedSenderId ?? message.replyTo?.creatorDisplayName ?? ''));
+	const replyColour = $derived(senderColour(quoted?.creatorId ?? message.replyTo?.creatorDisplayName ?? ''));
 
 	// Swipe toward the reading direction's end to reply (WhatsApp gesture).
 	function dirSign(): number {
@@ -160,7 +165,7 @@
 		{#if message.replyTo && !gone}
 			<button type="button" class="msg__quote" onclick={() => onQuoteClick?.(message.replyTo!.statementId)}>
 				<span class="msg__quote-name">{message.replyTo.creatorDisplayName}</span>
-				<span class="msg__quote-text">{message.replyTo.statement || $t('This message was deleted')}</span>
+				<span class="msg__quote-text">{message.replyTo.statement || $t((quoted && goneText(quoted)) ?? 'This message was deleted')}</span>
 			</button>
 		{/if}
 
@@ -168,7 +173,11 @@
 			<Attachments text={message.statement} />
 		{/if}
 
-		<span class="msg__text" dir={gone ? undefined : dirFor(message.statement)}>{#if gone}{$t('This message was deleted')}{:else}<LinkedText text={message.statement} mentions={message.mentions} />{/if}<span class="msg__spacer" aria-hidden="true"></span></span>
+		<span class="msg__text" dir={gone ? undefined : dirFor(message.statement)}>{#if goneKey}{$t(goneKey)}{:else}<LinkedText text={message.statement} mentions={message.mentions} />{/if}<span class="msg__spacer" aria-hidden="true"></span></span>
+
+		{#if onModerate && isHidden(message) && !message.deletedAt}
+			<button type="button" class="msg__restore" onclick={() => onModerate(message)}>{$t('Bring back')}</button>
+		{/if}
 
 		<span class="msg__meta">
 			{#if edited && !gone}<span class="msg__edited">{$t('edited')}</span>{/if}
@@ -210,6 +219,11 @@
 	{#if !gone && onDelete}
 		<button type="button" class="msg__reply" onclick={() => onDelete(message)} aria-label={$t('Delete')} title={$t('Delete')}>
 			<Icon name="trash" size={18} />
+		</button>
+	{/if}
+	{#if !gone && onModerate}
+		<button type="button" class="msg__reply" onclick={() => onModerate(message)} aria-label={$t('Hide')} title={$t('Hide')}>
+			<Icon name="eyeOff" size={18} />
 		</button>
 	{/if}
 	{#if !gone && branchHref}
@@ -267,6 +281,10 @@
 		}
 		:global([dir='rtl']) .msg--first &::before {
 			clip-path: polygon(0 0, 100% 0, 0 100%);
+		}
+		// The tail would break the outline that high contrast draws round a bubble.
+		:global([data-contrast='high']) .msg--first &::before {
+			display: none;
 		}
 		.msg--first & {
 			border-start-start-radius: 0;
@@ -363,6 +381,18 @@
 	.msg--gone .msg__text {
 		font-style: italic;
 		color: var(--text-muted);
+	}
+	.msg__restore {
+		display: block;
+		min-height: 32px;
+		padding: 0;
+		border: none;
+		background: none;
+		color: var(--chat-unread);
+		font: inherit;
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
 	}
 	.msg__text {
 		white-space: pre-wrap;

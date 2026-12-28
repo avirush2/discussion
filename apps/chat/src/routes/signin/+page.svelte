@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { signInWithGoogle } from '$lib/firebaseClient';
 	import { safeRedirectPath } from '$lib/safeRedirect';
 	import { t } from '$lib/i18n';
+	import { isInstalled } from '$lib/installPrompt';
 	import AppBar from '$lib/components/messenger/AppBar.svelte';
 	import Icon from '$lib/components/messenger/Icon.svelte';
 	import WelcomeCard from '$lib/components/messenger/WelcomeCard.svelte';
@@ -13,6 +15,8 @@
 	// to the page the user was on (and the parent they were replying to).
 	let busy = $state(false);
 	let errorMsg = $state('');
+	let installed = $state(true);
+	onMount(() => (installed = isInstalled()));
 
 	const redirectTo = $derived(safeRedirectPath(page.url.searchParams.get('redirectTo'), '/'));
 	// Chats and communities need an account, so going "back" there would only return here.
@@ -52,4 +56,5 @@
 	onclick={signIn}
 >
 	<a href={skipTo}>{$t('Read public questions without signing in')}</a>
+	{#if !installed}<a href="/download">{$t('Get the app')}</a>{/if}
 </WelcomeCard>

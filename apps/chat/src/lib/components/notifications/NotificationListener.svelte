@@ -7,11 +7,14 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { t, tp } from '$lib/i18n';
+	import { Announced } from '$lib/announced';
 	import { isMentionNotice } from '$lib/groups/mentions';
-	import { afterNavigate, invalidate } from '$app/navigation';
+	import { afterNavigate, goto, invalidate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
 	import { readingGroup, refreshBadge } from '$lib/badge';
+	import { desktop, type DesktopNotice } from '$lib/desktop';
 	import { isAnnouncements } from '$lib/groups/model';
+	import { noticeInWords } from '$lib/groups/hidden';
 	import { messageNews } from '$lib/groups/newMessages';
 	import { watchGroups } from '$lib/groups/watchGroups';
 	import { noticesReadAt } from '$lib/bell';
@@ -46,9 +49,23 @@
 		stopWatching = watchGroups(groupIds, onGroupChange);
 	}
 
-	/** Messages that had their toast: one that tags me arrives as a message and as a notice. */
-	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- nothing on screen shows it
-	const announced = new Set<string>();
+	const announced = new Announced();
+
+	/**
+	 * Calls me to the news. In the desktop app, which keeps running when its window
+	 * is closed, the system does it while I look elsewhere; otherwise a sound does.
+	 */
+	async function alertMe(notice: DesktopNotice) {
+		const app = desktop();
+		if (!app || document.hasFocus()) return void playMessageSound();
+		if ((await popUpRules()).away && !gone) app.notify(notice);
+	}
+
+	/** A notification was clicked. A full address is another app (`noticeLink`). */
+	function openNotice(path: string) {
+		if (path.startsWith('/')) void goto(path);
+		else window.open(path, '_blank', 'noopener');
+	}
 
 	/** A toast for a new message, unless its conversation is on screen or quieted. */
 	async function announce(group: Statement, message: SimpleStatement) {
@@ -57,16 +74,14 @@
 		if (reading() || announced.has(message.statementId) || !(await mayPopUp(group.statementId))) return;
 		// Signed out, or opened the group, while waiting for the answer.
 		if (gone || reading()) return;
-		announced.add(message.statementId);
-		void playMessageSound();
-		// Open behind another window: the message is there already, only the sound calls me back.
-		if (page.url.pathname === targetPath) return;
+		announced.add(message.statementId, message.createdAt);
 		const sender = message.creator?.displayName;
-		pushToast({
-			title: isAnnouncements(group) ? $t('Announcements') : group.statement,
-			body: sender ? `${sender}: ${message.statement}` : message.statement,
-			targetPath,
-		});
+		const title = isAnnouncements(group) ? $t('Announcements') : group.statement;
+		const body = sender ? `${sender}: ${message.statement}` : message.statement;
+		void alertMe({ title, body, path: targetPath });
+		// Open behind another window: the message is there already, only the alert calls me back.
+		if (page.url.pathname === targetPath) return;
+		pushToast({ title, body, targetPath });
 	}
 
 	/** A toast for a new notice, e.g. an answer to a question I follow. */
@@ -77,21 +92,20 @@
 		const tagsMe = isMentionNotice(notice);
 		const seen = () =>
 			gone ||
-			announced.has(notice.statementId) ||
+			announced.has(notice.statementId, tagsMe ? notice.createdAt : 0) ||
 			(!tagsMe && watched.split(',').includes(parentId)) ||
 			(onScreen() && document.hasFocus());
 		// Followed for a daily or weekly summary, or muted: it waits in the notification center.
 		// Being tagged is told also in a quieted group: the server already asked the group's own choice.
 		const wanted = async () => (tagsMe ? (await popUpRules()).inApp : mayPopUp(parentId));
 		if (seen() || !(await wanted()) || seen()) return;
-		announced.add(notice.statementId);
-		void playMessageSound();
+		announced.add(notice.statementId, notice.createdAt);
+		const title = tagsMe ? $tp('{{name}} mentioned you', { name: creatorName }) : (notice.parentStatement ?? $t('New activity'));
+		const body = creatorName && !tagsMe ? `${creatorName}: ${text}` : text;
+		const targetPath = noticeLink(notice)?.href;
+		void alertMe({ title, body, path: targetPath });
 		if (onScreen()) return;
-		pushToast({
-			title: tagsMe ? $tp('{{name}} mentioned you', { name: creatorName }) : (notice.parentStatement ?? $t('New activity')),
-			body: creatorName && !tagsMe ? `${creatorName}: ${text}` : text,
-			targetPath: noticeLink(notice)?.href,
-		});
+		pushToast({ title, body, targetPath });
 	}
 
 	/** Whoever has the conversation open, in the window with the focus, has read its notices. */
@@ -103,7 +117,8 @@
 	});
 
 	function onNotice(notice: NotificationType) {
-		announcing = announcing.then(() => announceNotice(notice));
+		const inWords = noticeInWords(notice, $t);
+		announcing = announcing.then(() => announceNotice(inWords));
 	}
 
 	function onGroupChange(groupId: string, group: Statement | undefined) {
@@ -152,6 +167,7 @@
 	onMount(() => {
 		focused = document.hasFocus();
 		const stopSound = prepareSound();
+		const stopOpening = desktop()?.onOpen(openNotice);
 		const stopList = subscribeToNotifications(uid, seed, onNotice);
 
 		// If push was already granted in a previous session, refresh the
@@ -168,6 +184,7 @@
 		return () => {
 			gone = true;
 			stopSound();
+			stopOpening?.();
 			clearInterval(poll);
 			clearTimeout(changeTimer);
 			stopWatching?.();

@@ -40,6 +40,8 @@ const STATEMENTS = Collections.statements;
 const SUBSCRIPTIONS = Collections.statementsSubscribe;
 const MESSAGE_PAGE = 100;
 
+const MAX_PUSH_TITLE = 80;
+
 export interface ChatRow {
 	group: Statement;
 	communityName: string | null;
@@ -416,6 +418,23 @@ export async function groupScreenOf(id: string): Promise<string | null> {
 	const above = await getStatement(parent.parentId);
 
 	return above && isGroup(above) ? branchPath(above.statementId, parent.statementId) : null;
+}
+
+/**
+ * What a phone notification is about: the group that got a message, or the
+ * message that got a reply. Null for anything else. Only for who may read it.
+ */
+export async function pushPlaceOf(parentId: string, uid: string): Promise<{ title: string; url: string } | null> {
+	const parent = await getStatement(parentId);
+	if (!parent || !(isGroup(parent) || isMessage(parent))) return null;
+	const groupId = isGroup(parent) ? parentId : parent.parentId;
+	const { canRead: readable } = await openGroup(groupId, uid);
+	if (!readable) throw error(403, 'Not allowed');
+
+	return {
+		title: parent.statement.slice(0, MAX_PUSH_TITLE),
+		url: isGroup(parent) ? `/g/${parentId}` : branchPath(groupId, parentId),
+	};
 }
 
 export { announcementsIdOf };

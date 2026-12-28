@@ -31,8 +31,55 @@ async function updateBadge() {
 	}
 }
 
-// Runs for every push, whoever sent it and whether or not the app is open.
+/**
+ * Freedi's functions send a ready-made `notification` beside the data. Firebase
+ * shows that one by itself and then calls `onBackgroundMessage`, so every message
+ * came twice. Moved into the data, it is shown once, by us, in our own words.
+ */
+function onlyData(payload) {
+	const { notification, ...rest } = payload;
+	if (!notification) return payload;
+
+	return { ...rest, data: { title: notification.title, body: notification.body, ...payload.data } };
+}
+
+const PLACE_TIMEOUT_MS = 3000;
+
+/** The group (or the message replied to) and its screen; null when unknown or too slow. */
+async function placeOf(parentId) {
+	try {
+		const res = await fetch(`/api/push-place?id=${encodeURIComponent(parentId)}`, {
+			signal: AbortSignal.timeout(PLACE_TIMEOUT_MS),
+		});
+
+		return res.ok ? (await res.json()).place : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Like any chat app: the group as the title, then who wrote and what. Freedi's
+ * own title is "New statement from ...", with the message in quotes below it.
+ */
+async function wordsOf(data) {
+	const quoted = /^"([\s\S]*)"$/.exec(data.body || '');
+	if (!data.creatorName || !data.parentId || !quoted) return data;
+	const place = await placeOf(data.parentId);
+	if (!place) return { ...data, title: data.creatorName, body: quoted[1] };
+
+	return { ...data, ...place, body: `${data.creatorName}: ${quoted[1]}` };
+}
+
+// Runs for every push, whoever sent it and whether or not the app is open. Must
+// stay above `importScripts`: Firebase's own listener then reads the changed data.
 self.addEventListener('push', (event) => {
+	try {
+		const payload = onlyData(event.data.json());
+		Object.defineProperty(event, 'data', { value: { json: () => payload } });
+	} catch {
+		// Not a push of ours: leave it as it is.
+	}
 	event.waitUntil(
 		(async () => {
 			await updateBadge();
@@ -60,14 +107,13 @@ if (firebaseConfig.projectId && firebaseConfig.messagingSenderId) {
 	firebase.initializeApp(firebaseConfig);
 	const messaging = firebase.messaging();
 
-	messaging.onBackgroundMessage((payload) => {
-		const notification = payload.notification || {};
-		const data = payload.data || {};
-		const title = notification.title || data.title || 'WizCol-Chat';
+	messaging.onBackgroundMessage(async (payload) => {
+		const data = await wordsOf(payload.data || {});
+		const title = data.title || 'WizCol-Chat';
 		const url = data.url || (data.statementId ? `/q/${data.statementId}` : '/');
 
 		const options = {
-			body: notification.body || data.body || '',
+			body: data.body || '',
 			icon: '/icons/wizcol-chat-192.png',
 			badge: '/icons/wizcol-chat-48.png',
 			tag: data.tag || data.statementId || 'wizcol-chat',

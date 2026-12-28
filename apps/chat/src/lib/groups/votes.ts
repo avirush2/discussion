@@ -3,6 +3,7 @@
  * (`evaluations/{uid}--{messageId}`, 1 or -1), and the message carries the
  * counts, so the live message listener delivers them.
  */
+import { goneText } from './hidden';
 import type { Statement } from '@freedi/shared-types';
 
 export const AGREE = 1;
@@ -49,5 +50,5 @@ export function withVote(counts: VoteCounts, from: Vote, to: Vote): VoteCounts {
 
 /** Nobody votes on their own words, or on a message that is gone. */
 export function canVoteOn(message: Pick<Statement, 'creatorId' | 'deletedAt'>, uid: string): boolean {
-	return message.creatorId !== uid && !message.deletedAt;
+	return message.creatorId !== uid && !goneText(message);
 }

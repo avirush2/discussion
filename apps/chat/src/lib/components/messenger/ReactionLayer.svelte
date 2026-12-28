@@ -18,6 +18,8 @@
 		branchHrefOf,
 		onEdit,
 		onDelete,
+		onHide,
+		mayHide,
 	}: {
 		reactions: MessageReactions;
 		votes: MessageVotes;
@@ -31,6 +33,9 @@
 		onEdit?: (message: Statement) => void;
 		/** Asks to delete one of my messages. */
 		onDelete?: (message: Statement) => void;
+		/** Asks to hide a message of somebody else. */
+		onHide?: (message: Statement) => void;
+		mayHide?: (message: Statement) => boolean;
 	} = $props();
 
 	const shown = $derived(messages.find((m) => m.statementId === reactions.shownId));
@@ -61,6 +66,12 @@
 		ondelete={onDelete && message.creatorId === uid
 			? () => {
 					onDelete(message);
+					reactions.target = null;
+				}
+			: undefined}
+		onhide={onHide && mayHide?.(message)
+			? () => {
+					onHide(message);
 					reactions.target = null;
 				}
 			: undefined}

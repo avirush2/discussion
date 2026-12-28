@@ -9,6 +9,8 @@
 	import { updateScreen } from '$lib/screens';
 	import { layoutConversation } from '$lib/groups/conversation';
 	import { dayChip } from '$lib/groups/dates';
+	import { goneText, mayHide } from '$lib/groups/hidden';
+	import ModerateMessage from '$lib/components/messenger/ModerateMessage.svelte';
 	import { MessageReactions } from '$lib/groups/messageReactions.svelte';
 	import { MessageVotes } from '$lib/groups/messageVotes.svelte';
 	import VoteCount from '$lib/components/messenger/VoteCount.svelte';
@@ -46,6 +48,7 @@
 	const rootId = $derived(data.root.statementId);
 	const accessScope = $derived(data.group.accessScope);
 	const root = $derived(liveRoot ?? data.root);
+	const rootGone = $derived(goneText(root));
 	const replies = $derived.by(() => {
 		const confirmed = live ?? data.replies;
 		const known = new Set(confirmed.map((m) => m.statementId));
@@ -55,7 +58,14 @@
 	const pendingIds = $derived(new Set(pending.map((p) => p.statementId)));
 	const rows = $derived(layoutConversation(replies, data.uid));
 	const people = $derived(data.members.filter((m) => m.uid !== data.uid));
-	const authorOf = $derived(new Map(replies.map((m) => [m.statementId, m.creatorId])));
+	const byId = $derived(new Map(replies.map((m) => [m.statementId, m])));
+	/** The message an admin was asked to hide or to bring back. */
+	let moderating = $state<Statement | null>(null);
+	const roleOf = $derived(new Map(data.members.map((m) => [m.uid, m.role])));
+	const mayModerate = (message: Statement) =>
+		message.creatorId !== data.uid &&
+		!pendingIds.has(message.statementId) &&
+		mayHide({ group: data.role, community: data.communityRole }, { group: roleOf.get(message.creatorId), community: null });
 	const names = $derived(
 		new Map([
 			...[root, ...replies].map((m) => [m.creatorId, m.creator?.displayName ?? ''] as const),
@@ -94,6 +104,7 @@
 		pending = [];
 		replyTo = null;
 		own.reset();
+		moderating = null;
 		reactions.reset();
 		votes.reset();
 		following = true;
@@ -152,21 +163,22 @@
 		{firstInRun}
 		showSender
 		ticks={waiting ? 'pending' : 'sent'}
-		quotedSenderId={message.replyTo ? authorOf.get(message.replyTo.statementId) : undefined}
+		quoted={message.replyTo ? byId.get(message.replyTo.statementId) : undefined}
 		reactions={reactions.of(message)}
 		onReact={data.canReact && !waiting ? (target, anchor) => (reactions.target = { message: target, anchor }) : undefined}
 		onShowReactions={(target) => (reactions.shownId = target.statementId)}
 		onReply={waiting ? undefined : onReply}
 		onEdit={data.canPost && !waiting && message.creatorId === data.uid ? own.startEdit : undefined}
 		onDelete={data.canPost && !waiting && message.creatorId === data.uid ? own.askDelete : undefined}
+		onModerate={mayModerate(message) ? (target) => (moderating = target) : undefined}
 		onQuoteClick={jumpTo}
 	/>
-	{#if !message.deletedAt}
+	{#if !goneText(message)}
 		<VoteCount counts={votes.counts(message)} vote={votes.mine(message)} mine={message.creatorId === data.uid} />
 	{/if}
 {/snippet}
 
-<AppBar title={$t('Replies to the message')} subtitle={root.deletedAt ? $t('This message was deleted') : root.statement} backHref={`/g/${groupId}`}>
+<AppBar title={$t('Replies to the message')} subtitle={rootGone ? $t(rootGone) : root.statement} backHref={`/g/${groupId}`}>
 	{#snippet actions()}<BranchFollowBell {groupId} messageId={rootId} />{/snippet}
 </AppBar>
 
@@ -193,8 +205,9 @@
 </div>
 
 <DeleteMessage bind:message={own.deleting} />
+<ModerateMessage bind:message={moderating} {groupId} />
 
-<ReactionLayer {reactions} {votes} messages={[root, ...replies]} uid={data.uid} {names} canReact={data.canReact} onEdit={data.canPost ? own.startEdit : undefined} onDelete={data.canPost ? own.askDelete : undefined} />
+<ReactionLayer {reactions} {votes} messages={[root, ...replies]} uid={data.uid} {names} canReact={data.canReact} onEdit={data.canPost ? own.startEdit : undefined} onDelete={data.canPost ? own.askDelete : undefined} onHide={(message) => (moderating = message)} mayHide={mayModerate} />
 
 <footer class="thread__footer">
 	{#if data.canPost}

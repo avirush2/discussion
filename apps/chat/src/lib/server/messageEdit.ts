@@ -5,7 +5,7 @@
  */
 import { error } from "@sveltejs/kit";
 import { Collections } from "@freedi/shared-types";
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue, type Transaction } from "firebase-admin/firestore";
 import type { Statement } from "@freedi/shared-types";
 import { adminDb } from "./firebaseAdmin";
 import { getStatement } from "./conversation";
@@ -52,6 +52,9 @@ async function ownMessage(
   return { group, message };
 }
 
+/** The texts of messages that an admin hid (`messageHide.ts`). */
+export const HIDDEN = "chatHidden";
+
 type Preview = NonNullable<Statement["lastSubStatements"]>;
 
 /**
@@ -60,9 +63,10 @@ type Preview = NonNullable<Statement["lastSubStatements"]>;
  * root), refuses a message that was deleted meanwhile, then lets `change` say
  * what to write. Reading fresh here is what stops an edit that started before a
  * delete from writing the text back, and a preview rewrite from undoing a
- * message sent in between.
+ * message sent in between. A hidden message is refused too, by the server's own
+ * record: its writer could take the mark off the message.
  */
-async function changeInTransaction(
+export async function changeInTransaction(
   groupId: string,
   messageId: string,
   change: (
@@ -70,6 +74,7 @@ async function changeInTransaction(
     preview: (list: Preview) => Preview,
   ) => Record<string, unknown>,
   previewOf: (entry: Preview[number]) => Preview[number] | null,
+  also?: (tx: Transaction, message: Statement) => void,
 ): Promise<void> {
   const statements = adminDb.collection(Collections.statements);
   await adminDb.runTransaction(async (tx) => {
@@ -77,6 +82,8 @@ async function changeInTransaction(
     const message = (await tx.get(messageRef)).data() as Statement | undefined;
     if (!message) throw error(404, "Message not found");
     if (message.deletedAt) throw error(409, "This message was deleted");
+    const hidden = await tx.get(adminDb.collection(HIDDEN).doc(messageId));
+    if (hidden.data()) throw error(409, "This message was hidden by an admin");
 
     // A branch reply is kept on its root message; a group message on the group.
     const holderIds = [...new Set([message.parentId, groupId])];
@@ -92,6 +99,7 @@ async function changeInTransaction(
         entry.statementId === messageId ? (previewOf(entry) ?? []) : [entry],
       );
     tx.update(messageRef, change(message, rewrite));
+    also?.(tx, message);
     for (const { id, doc } of holders) {
       const list = doc?.lastSubStatements;
       if (list?.some((entry) => entry.statementId === messageId)) {
@@ -175,7 +183,6 @@ export async function deleteMessage(
   const { message } = await ownMessage(user, groupId, messageId);
   if (message.deletedAt) throw error(409, "This message was already deleted");
 
-  const statements = adminDb.collection(Collections.statements);
   const now = Date.now();
   // Without its entry the chat list falls back to the group's description.
   await changeInTransaction(
@@ -193,22 +200,41 @@ export async function deleteMessage(
     () => null,
   );
 
-  // Copies of the text elsewhere. The message is already gone for readers, so
-  // a failure here is logged and does not undo the delete.
+  await setCopies(messageId, "");
+}
+
+/** As long as a quote may be (`sendGroupMessage`). */
+export const QUOTE_LENGTH = 140;
+
+/**
+ * Changes the copies of a message's text elsewhere: empty when the message is
+ * gone, its words when it comes back. Then only the quotes get them: old notices
+ * stay empty. The message itself has changed already, so a failure here is
+ * logged and undoes nothing.
+ */
+export async function setCopies(messageId: string, text: string): Promise<void> {
+  const statements = adminDb.collection(Collections.statements);
   try {
     const notices = adminDb.collection(Collections.inAppNotifications);
     const [quotes, ownNotices, branchNotices] = await Promise.all([
       statements.where("replyTo.statementId", "==", messageId).get(),
-      notices.where("statementId", "==", messageId).get(),
-      notices.where("parentId", "==", messageId).get(),
+      ...(text
+        ? []
+        : [
+            notices.where("statementId", "==", messageId).get(),
+            notices.where("parentId", "==", messageId).get(),
+          ]),
     ]);
     const wipes = [
       ...quotes.docs.map((d) => ({
         ref: d.ref,
-        data: { "replyTo.statement": "" },
+        data: { "replyTo.statement": text.slice(0, QUOTE_LENGTH) },
       })),
-      ...ownNotices.docs.map((d) => ({ ref: d.ref, data: { text: "" } })),
-      ...branchNotices.docs.map((d) => ({
+      ...(ownNotices?.docs ?? []).map((d) => ({
+        ref: d.ref,
+        data: { text: "" },
+      })),
+      ...(branchNotices?.docs ?? []).map((d) => ({
         ref: d.ref,
         data: { parentStatement: "" },
       })),
@@ -221,7 +247,7 @@ export async function deleteMessage(
     }
   } catch (e) {
     console.error(
-      "[chat] copies of a deleted message not cleared:",
+      "[chat] copies of a message not changed:",
       e instanceof Error ? e.message : e,
     );
   }

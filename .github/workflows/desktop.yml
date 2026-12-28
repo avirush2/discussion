@@ -32,6 +32,20 @@ jobs:
       - run: npm test
       - run: npm run smoke
       - run: npm run build:${{ matrix.os }}
+        env:
+          # Pull requests skip signing otherwise, and an Apple chip starts no unsigned app.
+          # The signature is made without a certificate, so no secret is at risk.
+          CSC_FOR_PULL_REQUEST: true
+      - name: Start the app from the Mac installer
+        if: matrix.os == 'mac'
+        run: |
+          hdiutil attach dist/WizCol-Chat-mac.dmg -mountpoint /tmp/dmg -nobrowse -quiet
+          cp -R /tmp/dmg/WizCol-Chat.app /tmp/
+          codesign --verify --deep --strict /tmp/WizCol-Chat.app
+          lipo -archs /tmp/WizCol-Chat.app/Contents/MacOS/WizCol-Chat
+          open /tmp/WizCol-Chat.app
+          sleep 8
+          pgrep -f /tmp/WizCol-Chat.app/Contents/MacOS/WizCol-Chat
       - name: Install it on Windows, start it, and quit it from the taskbar menu
         if: matrix.os == 'win'
         shell: pwsh

@@ -148,7 +148,7 @@
 			align-self: flex-start;
 			margin-top: var(--space-xs);
 			background: var(--amber-dark);
-			color: #fff;
+			color: var(--text-inverse);
 			padding: var(--space-xs) var(--space-md);
 			font-size: 0.74rem;
 			font-weight: 700;

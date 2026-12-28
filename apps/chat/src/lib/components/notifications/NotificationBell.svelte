@@ -78,7 +78,7 @@
 			padding: 0 4px;
 			border-radius: var(--radius-pill);
 			background: var(--critique);
-			color: #fff;
+			color: var(--text-inverse);
 			font-size: 0.62rem;
 			font-weight: 700;
 			line-height: 16px;

@@ -129,7 +129,7 @@
 			height: 32px;
 			border-radius: var(--radius-pill);
 			background: var(--accent-gradient);
-			color: #fff;
+			color: var(--text-inverse);
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;

@@ -223,7 +223,7 @@
 			font-size: 0.76rem;
 			padding: 5px 12px;
 			background: var(--accent-gradient);
-			color: #fff;
+			color: var(--text-inverse);
 			border: none;
 		}
 

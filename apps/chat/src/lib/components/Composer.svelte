@@ -276,7 +276,7 @@
 		&__link-add {
 			@include pill-button;
 			background: var(--accent-gradient);
-			color: #fff;
+			color: var(--text-inverse);
 			font-size: 0.78rem;
 			padding: var(--space-xs) var(--space-md);
 		}
@@ -323,7 +323,7 @@
 		&__submit {
 			@include pill-button;
 			background: var(--accent-dark);
-			color: #fff;
+			color: var(--text-inverse);
 			padding: var(--space-sm) var(--space-lg);
 
 			&:hover {

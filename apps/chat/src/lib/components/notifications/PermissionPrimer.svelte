@@ -87,7 +87,7 @@
 			&--primary {
 				background: var(--accent-gradient);
 				border: none;
-				color: #fff;
+				color: var(--text-inverse);
 			}
 		}
 	}

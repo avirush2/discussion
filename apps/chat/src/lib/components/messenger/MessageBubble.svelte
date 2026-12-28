@@ -263,6 +263,10 @@
 		:global([dir='rtl']) .msg--first &::before {
 			clip-path: polygon(0 0, 100% 0, 0 100%);
 		}
+		// The tail would break the outline that high contrast draws round a bubble.
+		:global([data-contrast='high']) .msg--first &::before {
+			display: none;
+		}
 		.msg--first & {
 			border-start-start-radius: 0;
 		}

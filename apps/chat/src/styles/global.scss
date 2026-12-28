@@ -81,6 +81,16 @@ h3 {
 	}
 }
 
+// High contrast: a clear ring on whatever has the keyboard focus.
+:root[data-contrast='high'] :focus-visible {
+	outline: 3px solid var(--text-body);
+	outline-offset: 2px;
+}
+:root[data-contrast='high'] ::placeholder {
+	color: var(--text-muted);
+	opacity: 1;
+}
+
 .muted {
 	color: var(--text-muted);
 }

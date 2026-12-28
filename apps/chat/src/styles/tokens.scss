@@ -3,8 +3,9 @@
 // and soft watercolour accents (sky, blossom, sun, lilac). Light is the
 // default; dark is a deep forest green, never pure black.
 //
-// Fills that carry white text (--accent-dark, --accent-gradient, --chat-unread,
-// --amber-dark) stay deep in both themes, so the text on them stays readable.
+// Fills that carry --text-inverse (--accent-dark, --accent-gradient,
+// --chat-unread, --amber-dark) stay deep in light and dark, so the text on them
+// stays readable. In dark high contrast both flip: bright fills, black text.
 
 // A faint paper grain, laid over the page colour.
 $paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .24 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
@@ -128,6 +129,8 @@ $paper-grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 	--sender-5: #a3542a;
 	--sender-6: #2d7a70;
 	--sender-7: #6f7a2e;
+
+	--avatar-lightness: 45%;
 }
 
 // Dark theme: a deep forest. Chosen on the settings screen
@@ -204,4 +207,153 @@ $paper-grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 	--sender-5: #f4c3a0;
 	--sender-6: #8fd3c8;
 	--sender-7: #c2cc7e;
+}
+
+// High contrast (`data-contrast="high"`), chosen on the settings screen: plain
+// black and white, solid lines in place of shadows, and at least 7:1 for text.
+// The contrast is checked in `src/lib/__tests__/contrast.test.ts`.
+:root[data-contrast='high'] {
+	--bg-gradient: none;
+	--bg-color: #ffffff;
+	--bg-page: #ffffff;
+	--bg-card: #ffffff;
+	--glass-bg: #ffffff;
+	--bg-muted: #f0f0f0;
+	--glass-border: #000000;
+	--glass-shadow: none;
+	--border: #000000;
+	--border-strong: #000000;
+	--text-body: #000000;
+	--text-primary: #000000;
+	--text-muted: #262626;
+	--text-secondary: #262626;
+	--text-inverse: #ffffff;
+	--accent: #1f4a12;
+	--accent-dark: #1f4a12;
+	--accent-2: #143309;
+	--accent-gradient: linear-gradient(#1f4a12, #1f4a12);
+	--bubble-me: #e2f0d6;
+	--bubble-other: #f0f0f0;
+	--system-msg: #f0f0f0;
+	--eval-bg: #f0f0f0;
+	--eval-btn: #f0f0f0;
+	--thread-line: #000000;
+	--strengthen: #1f4a12;
+	--strengthen-soft: #e6f2dc;
+	--strengthen-border: #1f4a12;
+	--critique: #8a0f33;
+	--critique-soft: #fde6ec;
+	--critique-border: #8a0f33;
+	--option: #5c3a00;
+	--option-soft: #fdf2d0;
+	--option-border: #5c3a00;
+	--question: #0b4458;
+	--question-soft: #e0f1f7;
+	--question-border: #0b4458;
+	--selected: #0a4a42;
+	--selected-soft: #dcf3ef;
+	--selected-border: #0a4a42;
+	--amber: #5c3a00;
+	--amber-dark: #5c3a00;
+	--amber-soft: #fdf2d0;
+	--c-low: #8a0f33;
+	--c-mid: #5c3a00;
+	--c-high: #1f4a12;
+
+	--chat-wallpaper: #ffffff;
+	--chat-wallpaper-dot: transparent;
+	--chat-bar: #ffffff;
+	--chat-chip: #ffffff;
+	--msg-other: #ffffff;
+	--chat-row-hover: #f0f0f0;
+	--chat-row-active: #e2f0d6;
+	--chat-divider: #000000;
+	--chat-unread: #1f4a12;
+	--tick-read: #0b4458;
+	--msg-link: #0b4458;
+	--tick-sent: #262626;
+	--msg-me: #e2f0d6;
+	--bubble-shadow: inset 0 0 0 1px #000000;
+	--sender-0: #1f4a12;
+	--sender-1: #5c3a00;
+	--sender-2: #8a0f33;
+	--sender-3: #0b4458;
+	--sender-4: #432a80;
+	--sender-5: #7a2e08;
+	--sender-6: #0a4a42;
+	--sender-7: #3f470c;
+	--avatar-lightness: 25%;
+}
+
+:root[data-contrast='high'][data-theme='dark'] {
+	--bg-gradient: none;
+	--bg-color: #000000;
+	--bg-page: #000000;
+	--bg-card: #000000;
+	--glass-bg: #000000;
+	--bg-muted: #1c1c1c;
+	--glass-border: #ffffff;
+	--glass-shadow: none;
+	--border: #ffffff;
+	--border-strong: #ffffff;
+	--text-body: #ffffff;
+	--text-primary: #ffffff;
+	--text-muted: #e6e6e6;
+	--text-secondary: #e6e6e6;
+	--text-inverse: #000000;
+	--accent: #c4eda6;
+	--accent-dark: #c4eda6;
+	--accent-2: #dcf7c8;
+	--accent-gradient: linear-gradient(#c4eda6, #c4eda6);
+	--bubble-me: #14300f;
+	--bubble-other: #1c1c1c;
+	--system-msg: #1c1c1c;
+	--eval-bg: #1c1c1c;
+	--eval-btn: #1c1c1c;
+	--thread-line: #ffffff;
+	--strengthen: #c4eda6;
+	--strengthen-soft: #14300f;
+	--strengthen-border: #c4eda6;
+	--critique: #ffb3c6;
+	--critique-soft: #3d0a1a;
+	--critique-border: #ffb3c6;
+	--option: #ffe08a;
+	--option-soft: #332600;
+	--option-border: #ffe08a;
+	--question: #a8e4f7;
+	--question-soft: #062b38;
+	--question-border: #a8e4f7;
+	--selected: #a0ebdf;
+	--selected-soft: #06302a;
+	--selected-border: #a0ebdf;
+	--amber: #ffe08a;
+	--amber-dark: #ffe08a;
+	--amber-soft: #332600;
+	--c-low: #ffb3c6;
+	--c-mid: #ffe08a;
+	--c-high: #c4eda6;
+
+	--chat-wallpaper: #000000;
+	--chat-wallpaper-dot: transparent;
+	--chat-bar: #000000;
+	--chat-chip: #000000;
+	--msg-other: #000000;
+	--chat-row-hover: #1c1c1c;
+	--chat-row-active: #14300f;
+	--chat-divider: #ffffff;
+	--chat-unread: #c4eda6;
+	--tick-read: #a8e4f7;
+	--msg-link: #a8e4f7;
+	--tick-sent: #e6e6e6;
+	--msg-me: #14300f;
+	--bubble-shadow: inset 0 0 0 1px #ffffff;
+	--sender-0: #c4eda6;
+	--sender-1: #ffe08a;
+	--sender-2: #ffb3c6;
+	--sender-3: #a8e4f7;
+	--sender-4: #dccdff;
+	--sender-5: #ffcba8;
+	--sender-6: #a0ebdf;
+	--sender-7: #dbe690;
+	--avatar-lightness: 25%;
 }
